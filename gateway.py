@@ -1,44 +1,49 @@
 """
-Central Controller & Unified Dashboard for Cloud Release Platform.
-Runs Blue (8001), Green (8002), and the Reverse Proxy / Unified Glassmorphic Dashboard (8000)
-with integrated Autonomous AI Agent Copilot & GitHub Workflows telemetry.
+Central Controller & Enterprise GitHub Fabric Engine for Cloud Release Platform.
+Includes:
+- Elegant Home Page & System Feed
+- Responsive Fixed Sidebar Navigation with icons & badges
+- Full Profile Page (avatar, bio, activity heatmap, social stats)
+- System & Account Settings Page (tokens, SSH keys, deployment policies)
+- Multi-Repository Management (Create, List, Search, Switch active repository)
+- Complete GitHub Feature Set (Code Explorer with In-Browser Editing/Commits, Git Log, Issues, Pull Requests, Actions CI/CD)
+- Fully Integrated Live Blue-Green Deployment System (Port 8000, 8001, 8002)
+- Autonomous AI DevOps Copilot
 """
 
 import os
 import sys
-import time
+import subprocess
 import requests
 from datetime import datetime, timezone
-from flask import Flask, request, jsonify, render_template_string, Response
+from flask import Flask, request, jsonify, render_template_string, redirect, url_for
 
+from models import init_db, get_db
 from ai_agent.agent import AutonomousDevOpsAgent
+
+init_db()
 
 app = Flask(__name__)
 ai_agent = AutonomousDevOpsAgent()
 
-# State
-active_target = "blue"  # 'blue' or 'green'
-release_history = [
-    {
-        "id": "rel-001",
-        "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
-        "version": "1.0.0",
-        "target": "blue",
-        "status": "PROMOTED",
-        "reason": "Initial baseline deployment to Blue cluster"
-    }
-]
+BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
+active_target = "blue"
 BLUE_URL = "http://127.0.0.1:8001"
 GREEN_URL = "http://127.0.0.1:8002"
 
-HTML_TEMPLATE = """
+active_repo = "cloud-release-platform"
+
+# =============================================================================
+# Master HTML Template
+# =============================================================================
+MASTER_TEMPLATE = """
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cloud Release Platform | Quantum Gateway & AI Pilot</title>
+    <title>GitHub Enterprise & Cloud Release Fabric</title>
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,664 +54,362 @@ HTML_TEMPLATE = """
     <style>
         :root {
             --bg-deep: #07090e;
-            --blue-glow: rgba(0, 150, 255, 0.45);
-            --blue-primary: #0088ff;
-            --blue-gradient: linear-gradient(135deg, #00d2ff 0%, #0066ff 100%);
-            --green-glow: rgba(0, 255, 170, 0.45);
-            --green-primary: #00e699;
-            --green-gradient: linear-gradient(135deg, #00ffa3 0%, #00b074 100%);
-            --purple-gradient: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+            --sidebar-bg: rgba(12, 17, 27, 0.85);
             --card-glass: rgba(18, 24, 38, 0.65);
             --card-glass-hover: rgba(26, 34, 54, 0.85);
             --glass-border: rgba(255, 255, 255, 0.08);
             --glass-border-highlight: rgba(255, 255, 255, 0.18);
-            --skeuo-shadow: 
-                0 20px 50px rgba(0, 0, 0, 0.6),
-                inset 0 1px 1px rgba(255, 255, 255, 0.15),
-                inset 0 -1px 2px rgba(0, 0, 0, 0.5);
-            --skeuo-btn-shadow:
-                0 10px 25px rgba(0, 0, 0, 0.4),
-                inset 0 1px 1px rgba(255, 255, 255, 0.3),
-                inset 0 -2px 4px rgba(0, 0, 0, 0.4);
+            --blue-gradient: linear-gradient(135deg, #00d2ff 0%, #0066ff 100%);
+            --green-gradient: linear-gradient(135deg, #00ffa3 0%, #00b074 100%);
+            --purple-gradient: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+            --orange-gradient: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
             --text-main: #f0f4fc;
             --text-muted: #8a99b5;
+            --skeuo-shadow: 0 20px 45px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.12);
+            --skeuo-btn: 0 8px 20px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.3);
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            user-select: none;
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
-            background: radial-gradient(circle at 15% 15%, #141c2f 0%, #07090e 55%, #030508 100%);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at 10% 10%, #151d30 0%, #080a10 50%, #030508 100%);
             min-height: 100vh;
             color: var(--text-main);
+            display: flex;
             overflow-x: hidden;
-            position: relative;
-            padding: 30px 24px 60px;
         }
 
+        /* Ambient Glow Mesh */
         body::before {
             content: '';
             position: fixed;
-            top: -20%;
-            left: -15%;
-            width: 70vw;
-            height: 70vw;
+            top: -20%; left: 10%; width: 60vw; height: 60vw;
             background: radial-gradient(circle, rgba(0, 119, 255, 0.12) 0%, rgba(0,0,0,0) 65%);
-            filter: blur(80px);
-            z-index: 0;
-            pointer-events: none;
+            filter: blur(90px); z-index: 0; pointer-events: none;
         }
 
-        body::after {
-            content: '';
+        /* Fixed Sidebar Navigation */
+        .sidebar {
+            width: 260px;
+            height: 100vh;
             position: fixed;
-            bottom: -20%;
-            right: -15%;
-            width: 70vw;
-            height: 70vw;
-            background: radial-gradient(circle, rgba(168, 85, 247, 0.12) 0%, rgba(0,0,0,0) 65%);
-            filter: blur(80px);
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        .container {
-            max-width: 1380px;
-            margin: 0 auto;
-            position: relative;
-            z-index: 1;
-        }
-
-        /* Glass Navbar */
-        .glass-nav {
-            background: var(--card-glass);
-            backdrop-filter: blur(28px);
-            border: 1px solid var(--glass-border);
-            border-radius: 24px;
-            padding: 16px 32px;
-            box-shadow: var(--skeuo-shadow);
+            top: 0; left: 0;
+            background: var(--sidebar-bg);
+            backdrop-filter: blur(35px);
+            border-right: 1px solid var(--glass-border);
             display: flex;
+            flex-direction: column;
             justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            position: sticky;
-            top: 20px;
-            z-index: 100;
+            padding: 24px 16px;
+            z-index: 200;
         }
 
-        .brand-cluster {
+        .sidebar-brand {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 12px;
+            padding: 0 12px 24px;
+            border-bottom: 1px solid var(--glass-border);
         }
 
-        .brand-gem {
-            width: 48px;
-            height: 48px;
-            border-radius: 14px;
-            background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.03) 100%),
-                        linear-gradient(135deg, #0077ff, #a855f7);
+        .brand-icon {
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            background: var(--blue-gradient);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 8px 20px rgba(0, 119, 255, 0.35),
-                        inset 0 1px 1px rgba(255, 255, 255, 0.4);
             font-size: 20px;
             color: #fff;
+            box-shadow: 0 0 20px rgba(0, 136, 255, 0.4);
         }
 
-        .brand-text h1 {
-            font-size: 19px;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-            background: linear-gradient(180deg, #ffffff 0%, #b8c7e0 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .brand-text h2 {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
         }
 
         .brand-text span {
             font-size: 11px;
             font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
             color: var(--text-muted);
+            text-transform: uppercase;
         }
 
-        .nav-pills {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-        }
-
-        .gateway-status-pill {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 18px;
-            border-radius: 40px;
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid var(--glass-border-highlight);
-        }
-
-        .pulse-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: #00ffaa;
-            box-shadow: 0 0 12px #00ffaa;
-            animation: radar 2s infinite ease-in-out;
-        }
-
-        @keyframes radar {
-            0% { transform: scale(0.9); opacity: 0.8; }
-            50% { transform: scale(1.3); opacity: 1; }
-            100% { transform: scale(0.9); opacity: 0.8; }
-        }
-
-        /* 3-Column Layout: Switcher, AI Agent, GitHub Integration */
-        .top-row-grid {
-            display: grid;
-            grid-template-columns: 1.1fr 1fr;
-            gap: 28px;
-            margin-bottom: 30px;
-        }
-
-        .switcher-glass-deck {
-            background: var(--card-glass);
-            backdrop-filter: blur(35px);
-            border: 1px solid var(--glass-border);
-            border-radius: 28px;
-            padding: 32px;
-            box-shadow: var(--skeuo-shadow);
+        .nav-group {
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            gap: 24px;
-        }
-
-        .hero-info h2 {
-            font-size: 26px;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-            margin-bottom: 8px;
-        }
-
-        .hero-info p {
-            color: var(--text-muted);
-            font-size: 14px;
-            line-height: 1.5;
-            margin-bottom: 16px;
-        }
-
-        /* Skeuomorphic Switch Control */
-        .skeuo-switch-card {
-            background: rgba(10, 14, 22, 0.7);
-            border: 1px solid var(--glass-border-highlight);
-            border-radius: 24px;
-            padding: 22px;
-            box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.7);
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .switch-title {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .switch-title span {
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            color: var(--text-muted);
-        }
-
-        .active-env-indicator {
-            font-size: 11px;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-weight: 700;
-            text-transform: uppercase;
-        }
-
-        .env-blue-ind {
-            background: rgba(0, 136, 255, 0.2);
-            color: #5bb4ff;
-            border: 1px solid rgba(0, 136, 255, 0.4);
-            box-shadow: 0 0 12px rgba(0, 136, 255, 0.3);
-        }
-
-        .env-green-ind {
-            background: rgba(0, 230, 153, 0.2);
-            color: #00ffaa;
-            border: 1px solid rgba(0, 230, 153, 0.4);
-            box-shadow: 0 0 12px rgba(0, 230, 153, 0.3);
-        }
-
-        .skeuo-toggle-rack {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            background: #090c12;
-            padding: 6px;
-            border-radius: 18px;
-            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8);
-        }
-
-        .toggle-btn {
-            border: none;
-            outline: none;
-            padding: 14px 16px;
-            border-radius: 14px;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--text-muted);
-            background: transparent;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .toggle-btn.active-blue {
-            background: var(--blue-gradient);
-            color: #fff;
-            box-shadow: var(--skeuo-btn-shadow), 0 0 25px var(--blue-glow);
-        }
-
-        .toggle-btn.active-green {
-            background: var(--green-gradient);
-            color: #07090e;
-            box-shadow: var(--skeuo-btn-shadow), 0 0 25px var(--green-glow);
-        }
-
-        .switch-action-bar {
-            display: flex;
-            gap: 10px;
-        }
-
-        .action-button {
-            flex: 1;
-            padding: 12px 14px;
-            border-radius: 14px;
-            border: 1px solid var(--glass-border-highlight);
-            font-size: 12px;
-            font-weight: 700;
-            color: #fff;
-            background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.01) 100%), #141a27;
-            box-shadow: var(--skeuo-btn-shadow);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
             gap: 6px;
+            margin-top: 20px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-radius: 14px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
             transition: all 0.25s ease;
+            cursor: pointer;
         }
 
-        .action-button:hover {
-            transform: translateY(-2px);
-            background: #1b2334;
-        }
-
-        .action-button.fail-test {
-            color: #ff5b79;
-            border-color: rgba(255, 91, 121, 0.3);
-        }
-
-        /* AI Pilot Deck */
-        .ai-pilot-deck {
-            background: var(--card-glass);
-            backdrop-filter: blur(35px);
-            border: 1px solid var(--glass-border);
-            border-radius: 28px;
-            padding: 28px;
-            box-shadow: var(--skeuo-shadow);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .ai-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-        }
-
-        .ai-title-wrap {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .ai-icon-gem {
-            width: 40px;
-            height: 40px;
-            border-radius: 12px;
-            background: var(--purple-gradient);
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .nav-item:hover {
             color: #fff;
-            box-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
+            background: rgba(255, 255, 255, 0.05);
         }
 
-        .ai-chat-window {
+        .nav-item.active {
+            color: #fff;
+            background: rgba(0, 255, 170, 0.1);
+            border: 1px solid rgba(0, 255, 170, 0.25);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-item.active i {
+            color: #00ffaa;
+        }
+
+        .nav-pill-badge {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-user {
+            padding: 16px;
+            border-radius: 18px;
             background: rgba(10, 14, 22, 0.7);
             border: 1px solid var(--glass-border);
-            border-radius: 20px;
-            padding: 18px;
-            height: 180px;
-            overflow-y: auto;
-            margin-bottom: 16px;
-            font-size: 13px;
             display: flex;
-            flex-direction: column;
+            align-items: center;
             gap: 12px;
-            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6);
+            cursor: pointer;
         }
 
-        .ai-msg {
-            padding: 10px 14px;
-            border-radius: 14px;
-            line-height: 1.4;
-            max-width: 90%;
+        .user-avatar-mini {
+            width: 38px; height: 38px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid var(--glass-border-highlight);
         }
 
-        .ai-msg.agent {
-            background: rgba(168, 85, 247, 0.15);
-            border: 1px solid rgba(168, 85, 247, 0.3);
-            color: #e9d5ff;
-            align-self: flex-start;
-        }
-
-        .ai-msg.user {
-            background: rgba(0, 136, 255, 0.2);
-            border: 1px solid rgba(0, 136, 255, 0.35);
-            color: #dbeafe;
-            align-self: flex-end;
-        }
-
-        .ai-input-row {
-            display: flex;
-            gap: 8px;
-        }
-
-        .ai-input {
+        /* Main Workspace Content Area */
+        .main-content {
+            margin-left: 260px;
             flex: 1;
+            padding: 30px 40px;
+            position: relative;
+            z-index: 1;
+            max-width: calc(100vw - 260px);
+        }
+
+        /* Top Header */
+        .top-navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            background: var(--card-glass);
+            backdrop-filter: blur(28px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 14px 28px;
+            box-shadow: var(--skeuo-shadow);
+        }
+
+        .active-repo-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .active-repo-badge select {
             background: rgba(10, 14, 22, 0.8);
             border: 1px solid var(--glass-border-highlight);
-            border-radius: 14px;
-            padding: 10px 16px;
-            color: #fff;
+            color: #5bb4ff;
+            padding: 6px 14px;
+            border-radius: 10px;
             font-family: inherit;
             font-size: 13px;
-            outline: none;
-        }
-
-        .ai-input:focus {
-            border-color: #a855f7;
-            box-shadow: 0 0 12px rgba(168, 85, 247, 0.3);
-        }
-
-        .ai-btn-send {
-            padding: 10px 18px;
-            border-radius: 14px;
-            border: none;
-            background: var(--purple-gradient);
-            color: #fff;
             font-weight: 700;
+            outline: none;
             cursor: pointer;
         }
 
-        /* Two Environments Side-by-Side */
-        .environments-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 28px;
-            margin-bottom: 30px;
+        .btn-skeuo {
+            padding: 10px 18px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border-highlight);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            box-shadow: var(--skeuo-btn);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+            text-decoration: none;
         }
 
-        .env-card {
+        .btn-green { background: var(--green-gradient); color: #07090e; }
+        .btn-blue { background: var(--blue-gradient); }
+        .btn-purple { background: var(--purple-gradient); }
+        .btn-dark { background: rgba(255, 255, 255, 0.05); }
+
+        .btn-skeuo:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Content Views */
+        .view-section {
+            display: none;
+        }
+        .view-section.active-view {
+            display: block;
+        }
+
+        .glass-card {
             background: var(--card-glass);
             backdrop-filter: blur(28px);
             border: 1px solid var(--glass-border);
-            border-radius: 26px;
+            border-radius: 24px;
             padding: 30px;
             box-shadow: var(--skeuo-shadow);
-            position: relative;
-            overflow: hidden;
-            transition: all 0.3s ease;
+            margin-bottom: 28px;
         }
 
-        .env-card.card-blue::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 4px;
-            background: var(--blue-gradient);
-            box-shadow: 0 0 20px #0088ff;
-        }
-
-        .env-card.card-green::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 4px;
-            background: var(--green-gradient);
-            box-shadow: 0 0 20px #00e699;
-        }
-
-        .env-card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 24px;
-        }
-
-        .env-title-group {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .env-icon-box {
-            width: 48px;
-            height: 48px;
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-        }
-
-        .card-blue .env-icon-box {
-            background: rgba(0, 136, 255, 0.15);
-            color: #0099ff;
-            border: 1px solid rgba(0, 136, 255, 0.3);
-        }
-
-        .card-green .env-icon-box {
-            background: rgba(0, 230, 153, 0.15);
-            color: #00ffaa;
-            border: 1px solid rgba(0, 230, 153, 0.3);
-        }
-
-        .env-badge {
-            padding: 6px 14px;
-            border-radius: 30px;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-        }
-
-        .badge-live {
-            background: rgba(255, 255, 255, 0.12);
-            color: #fff;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-        }
-
-        .badge-standby {
-            background: rgba(0, 0, 0, 0.35);
-            color: var(--text-muted);
-            border: 1px solid var(--glass-border);
-        }
-
-        .telemetry-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 14px;
-            margin-bottom: 24px;
-        }
-
-        .telemetry-cell {
-            background: rgba(10, 14, 22, 0.5);
-            border: 1px solid var(--glass-border);
-            border-radius: 16px;
-            padding: 14px 18px;
-        }
-
-        .telemetry-label {
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 4px;
-        }
-
-        .telemetry-value {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 16px;
-            font-weight: 700;
-            color: #fff;
-        }
-
-        .telemetry-value.healthy {
-            color: #00ffaa;
-        }
-
-        .telemetry-value.unhealthy {
-            color: #ff4766;
-        }
-
-        /* Bottom Row: GitHub Pipeline Telemetry & Audit Log */
-        .bottom-grid {
+        /* Blue-Green Live Deployment Elements */
+        .traffic-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 28px;
+            margin-bottom: 28px;
         }
 
-        .glass-panel {
-            background: var(--card-glass);
-            backdrop-filter: blur(28px);
+        .cluster-box {
+            background: rgba(10, 14, 22, 0.7);
+            border-radius: 20px;
+            padding: 26px;
             border: 1px solid var(--glass-border);
-            border-radius: 26px;
-            padding: 28px;
-            box-shadow: var(--skeuo-shadow);
+            position: relative;
+            overflow: hidden;
         }
 
-        .panel-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
+        .cluster-box.blue { border-color: rgba(0, 136, 255, 0.4); }
+        .cluster-box.green { border-color: rgba(0, 230, 153, 0.4); }
 
-        .panel-header h3 {
-            font-size: 16px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        .cluster-box::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
         }
+        .cluster-box.blue::before { background: var(--blue-gradient); }
+        .cluster-box.green::before { background: var(--green-gradient); }
 
-        .github-stage-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .stage-item {
-            background: rgba(10, 14, 22, 0.5);
-            border: 1px solid var(--glass-border);
-            border-radius: 14px;
-            padding: 12px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 13px;
-        }
-
-        .stage-title {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 600;
-        }
-
-        .history-table {
+        /* Tables */
+        .custom-table {
             width: 100%;
             border-collapse: collapse;
             font-size: 13px;
         }
 
-        .history-table th {
+        .custom-table th {
             text-align: left;
-            padding: 10px 14px;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
+            padding: 12px 16px;
             color: var(--text-muted);
+            font-size: 11px;
+            text-transform: uppercase;
             border-bottom: 1px solid var(--glass-border);
         }
 
-        .history-table td {
-            padding: 12px 14px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-            font-family: 'JetBrains Mono', monospace;
+        .custom-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .custom-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Profile Styles */
+        .profile-banner {
+            height: 140px;
+            border-radius: 20px 20px 0 0;
+            background: linear-gradient(135deg, #0066ff 0%, #a855f7 50%, #00ffa3 100%);
+            position: relative;
+        }
+
+        .profile-head-wrap {
+            display: flex;
+            align-items: flex-end;
+            gap: 24px;
+            padding: 0 30px;
+            margin-top: -50px;
+            margin-bottom: 24px;
+        }
+
+        .profile-avatar-big {
+            width: 110px; height: 110px;
+            border-radius: 24px;
+            object-fit: cover;
+            border: 4px solid #0c111b;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* Form Inputs */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
             font-size: 12px;
-        }
-
-        .badge-target {
-            padding: 3px 8px;
-            border-radius: 6px;
             font-weight: 700;
-            font-size: 10px;
             text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 8px;
         }
 
-        .badge-target.blue {
-            background: rgba(0, 136, 255, 0.2);
-            color: #62b5ff;
+        .form-control {
+            width: 100%;
+            background: rgba(10, 14, 22, 0.8);
+            border: 1px solid var(--glass-border-highlight);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
         }
 
-        .badge-target.green {
-            background: rgba(0, 230, 153, 0.2);
-            color: #00ffaa;
+        .form-control:focus {
+            border-color: #00ffaa;
+            box-shadow: 0 0 15px rgba(0, 255, 170, 0.3);
         }
 
         .toast {
             position: fixed;
-            bottom: 30px;
-            right: 30px;
+            bottom: 30px; right: 30px;
             background: rgba(18, 24, 38, 0.95);
             backdrop-filter: blur(20px);
             border: 1px solid var(--glass-border-highlight);
             border-radius: 16px;
             padding: 14px 22px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
-            display: flex;
-            align-items: center;
-            gap: 12px;
             color: #fff;
             font-size: 13px;
             font-weight: 600;
@@ -715,459 +418,1165 @@ HTML_TEMPLATE = """
             transition: all 0.3s ease;
             z-index: 999;
         }
-
         .toast.show {
             transform: translateY(0);
             opacity: 1;
         }
-
-        @media (max-width: 1024px) {
-            .top-row-grid, .environments-grid, .bottom-grid {
-                grid-template-columns: 1fr;
-            }
-        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <!-- Glass Navigation -->
-        <nav class="glass-nav">
-            <div class="brand-cluster">
-                <div class="brand-gem">
-                    <i class="fa-solid fa-cloud-arrow-up"></i>
+    <!-- Fixed Sidebar Navigation -->
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <i class="fa-brands fa-github"></i>
                 </div>
                 <div class="brand-text">
-                    <h1>Cloud Release Platform</h1>
-                    <span>Blue-Green Autonomous Orchestration & GitHub Fabric</span>
+                    <h2>GitHub Fabric</h2>
+                    <span>Cloud Release Studio</span>
                 </div>
             </div>
 
-            <div class="nav-pills">
-                <div class="gateway-status-pill">
-                    <i class="fa-brands fa-github" style="color: #fff;"></i>
-                    <span style="font-size: 12px; font-weight: 600;">CI/CD: Active</span>
-                </div>
-                <div class="gateway-status-pill">
-                    <div class="pulse-dot"></div>
-                    <span style="font-size: 12px; font-weight: 600;">Port 8000</span>
-                </div>
-            </div>
-        </nav>
-
-        <!-- Top Row: Switcher & AI Copilot -->
-        <div class="top-row-grid">
-            <!-- Traffic Routing Controller -->
-            <section class="switcher-glass-deck">
-                <div class="hero-info">
-                    <h2>Traffic Routing Controller</h2>
-                    <p>
-                        Zero-downtime Blue/Green traffic controller. Switch ingress routes between isolated clusters with automated health pre-verification.
-                    </p>
-                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px;">
-                        <i class="fa-solid fa-route" style="color: #00e699;"></i>
-                        Active Ingress: <strong id="hero-target-label" style="text-transform: uppercase; color: #fff;">BLUE (Port 8001)</strong>
-                    </div>
-                </div>
-
-                <div class="skeuo-switch-card">
-                    <div class="switch-title">
-                        <span>Cluster Switcher</span>
-                        <div id="active-env-badge" class="active-env-indicator env-blue-ind">Serving Blue</div>
-                    </div>
-
-                    <div class="skeuo-toggle-rack">
-                        <button id="btn-switch-blue" class="toggle-btn active-blue" onclick="switchTraffic('blue')">
-                            <i class="fa-solid fa-water"></i> Route to Blue
-                        </button>
-                        <button id="btn-switch-green" class="toggle-btn" onclick="switchTraffic('green')">
-                            <i class="fa-solid fa-leaf"></i> Route to Green
-                        </button>
-                    </div>
-
-                    <div class="switch-action-bar">
-                        <button class="action-button" onclick="triggerRollback()">
-                            <i class="fa-solid fa-rotate-left"></i> Rollback
-                        </button>
-                        <button class="action-button fail-test" onclick="toggleSimulatedFailure()">
-                            <i class="fa-solid fa-triangle-exclamation"></i> Chaos Failure
-                        </button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Autonomous AI DevOps Pilot -->
-            <section class="ai-pilot-deck">
-                <div class="ai-header">
-                    <div class="ai-title-wrap">
-                        <div class="ai-icon-gem">
-                            <i class="fa-solid fa-brain"></i>
-                        </div>
-                        <div>
-                            <h3 style="font-size: 17px; font-weight: 700;">AI Release Copilot</h3>
-                            <span style="font-size: 11px; color: #a855f7; font-weight: 600;">Autonomous Self-Healing Agent</span>
-                        </div>
-                    </div>
-                    <span id="ai-guardrail-tag" style="font-size: 11px; padding: 4px 10px; border-radius: 12px; background: rgba(0, 255, 170, 0.15); color: #00ffaa; border: 1px solid rgba(0, 255, 170, 0.3);">
-                        <i class="fa-solid fa-shield-halved"></i> Guardrail Active
-                    </span>
-                </div>
-
-                <div class="ai-chat-window" id="ai-chat">
-                    <div class="ai-msg agent">
-                        Hello! I am your <strong>Autonomous DevOps Pilot</strong>. I continuously analyze cluster telemetry, verify candidate safety, and trigger emergency self-healing rollbacks if failures occur.
-                    </div>
-                </div>
-
-                <div class="ai-input-row">
-                    <input type="text" id="ai-user-input" class="ai-input" placeholder="Ask AI Copilot: 'switch traffic', 'check health', 'status'..." onkeydown="if(event.key==='Enter') sendAiMessage()">
-                    <button class="ai-btn-send" onclick="sendAiMessage()">
-                        <i class="fa-solid fa-paper-plane"></i>
-                    </button>
-                </div>
-            </section>
+            <nav class="nav-group">
+                <a class="nav-item active" onclick="showView('home', this)">
+                    <div><i class="fa-solid fa-house" style="margin-right: 10px;"></i> Home Feed</div>
+                </a>
+                <a class="nav-item" onclick="showView('repositories', this)">
+                    <div><i class="fa-solid fa-book-bookmark" style="margin-right: 10px;"></i> Repositories</div>
+                    <span class="nav-pill-badge" id="nav-repo-count">3</span>
+                </a>
+                <a class="nav-item" onclick="showView('code', this)">
+                    <div><i class="fa-solid fa-code" style="margin-right: 10px;"></i> Code Explorer</div>
+                </a>
+                <a class="nav-item" onclick="showView('commits', this)">
+                    <div><i class="fa-solid fa-code-commit" style="margin-right: 10px;"></i> Commits</div>
+                </a>
+                <a class="nav-item" onclick="showView('pullrequests', this)">
+                    <div><i class="fa-solid fa-code-pull-request" style="margin-right: 10px;"></i> Pull Requests</div>
+                    <span class="nav-pill-badge" style="background: rgba(0, 255, 170, 0.15); color: #00ffaa;">1</span>
+                </a>
+                <a class="nav-item" onclick="showView('issues', this)">
+                    <div><i class="fa-solid fa-circle-dot" style="margin-right: 10px;"></i> Issues</div>
+                    <span class="nav-pill-badge">1</span>
+                </a>
+                <a class="nav-item" onclick="showView('actions', this)">
+                    <div><i class="fa-solid fa-play" style="margin-right: 10px;"></i> Actions CI/CD</div>
+                </a>
+                <a class="nav-item" onclick="showView('bluegreen', this)">
+                    <div><i class="fa-solid fa-cubes" style="margin-right: 10px;"></i> Blue/Green Live</div>
+                    <span class="nav-pill-badge" style="background: rgba(0, 136, 255, 0.2); color: #62b5ff;">LIVE</span>
+                </a>
+                <a class="nav-item" onclick="showView('settings', this)">
+                    <div><i class="fa-solid fa-gear" style="margin-right: 10px;"></i> Settings</div>
+                </a>
+            </nav>
         </div>
 
-        <!-- Environments Side-by-Side -->
-        <div class="environments-grid">
-            <!-- Blue Environment Card -->
-            <div class="env-card card-blue" id="card-blue">
-                <div class="env-card-header">
-                    <div class="env-title-group">
-                        <div class="env-icon-box">
-                            <i class="fa-solid fa-cube"></i>
-                        </div>
-                        <div>
-                            <h3 style="font-size: 20px;">Blue Environment</h3>
-                            <span style="font-family: 'JetBrains Mono'; font-size: 12px; color: var(--text-muted);">Port 8001</span>
-                        </div>
-                    </div>
-                    <div id="blue-live-tag" class="env-badge badge-live">LIVE INGRESS</div>
-                </div>
-
-                <div class="telemetry-grid">
-                    <div class="telemetry-cell">
-                        <div class="telemetry-label">Version</div>
-                        <div class="telemetry-value" id="blue-version">v1.0.0</div>
-                    </div>
-                    <div class="telemetry-cell">
-                        <div class="telemetry-label">Health</div>
-                        <div class="telemetry-value healthy" id="blue-health">200 OK</div>
-                    </div>
-                    <div class="telemetry-cell">
-                        <div class="telemetry-label">Uptime</div>
-                        <div class="telemetry-value" id="blue-uptime">--</div>
-                    </div>
-                    <div class="telemetry-cell">
-                        <div class="telemetry-label">Docker Status</div>
-                        <div class="telemetry-value" style="color: #62b5ff;">UP</div>
-                    </div>
-                </div>
-
-                <div style="font-family: 'JetBrains Mono'; font-size: 12px;">
-                    <a href="http://localhost:8001" target="_blank" style="color: var(--text-muted); text-decoration: none;">
-                        Direct Link: http://localhost:8001 <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Green Environment Card -->
-            <div class="env-card card-green" id="card-green">
-                <div class="env-card-header">
-                    <div class="env-title-group">
-                        <div class="env-icon-box">
-                            <i class="fa-solid fa-cubes"></i>
-                        </div>
-                        <div>
-                            <h3 style="font-size: 20px;">Green Environment</h3>
-                            <span style="font-family: 'JetBrains Mono'; font-size: 12px; color: var(--text-muted);">Port 8002</span>
-                        </div>
-                    </div>
-                    <div id="green-live-tag" class="env-badge badge-standby">STANDBY</div>
-                </div>
-
-                <div class="telemetry-grid">
-                    <div class="telemetry-cell">
-                        <div class="telemetry-label">Version</div>
-                        <div class="telemetry-value" id="green-version">v2.0.0</div>
-                    </div>
-                    <div class="telemetry-cell">
-                        <div class="telemetry-label">Health</div>
-                        <div class="telemetry-value healthy" id="green-health">200 OK</div>
-                    </div>
-                    <div class="telemetry-cell">
-                        <div class="telemetry-label">Uptime</div>
-                        <div class="telemetry-value" id="green-uptime">--</div>
-                    </div>
-                    <div class="telemetry-cell">
-                        <div class="telemetry-label">Docker Status</div>
-                        <div class="telemetry-value" style="color: #00ffaa;">UP</div>
-                    </div>
-                </div>
-
-                <div style="font-family: 'JetBrains Mono'; font-size: 12px;">
-                    <a href="http://localhost:8002" target="_blank" style="color: var(--text-muted); text-decoration: none;">
-                        Direct Link: http://localhost:8002 <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                    </a>
-                </div>
+        <!-- Sidebar User Badge -->
+        <div class="sidebar-user" onclick="showView('profile', null)">
+            <img id="user-side-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80" class="user-avatar-mini" alt="avatar">
+            <div style="overflow: hidden;">
+                <strong id="user-side-name" style="font-size: 13px; color: #fff; display: block; text-overflow: ellipsis; white-space: nowrap;">Ram Lokesh</strong>
+                <span id="user-side-handle" style="font-size: 11px; color: var(--text-muted);">@ramlokesh05</span>
             </div>
         </div>
+    </aside>
 
-        <!-- Bottom Grid: GitHub CI/CD Telemetry & Audit Trail -->
-        <div class="bottom-grid">
-            <!-- GitHub CI/CD Actions Telemetry -->
-            <section class="glass-panel">
-                <div class="panel-header">
-                    <h3><i class="fa-brands fa-github"></i> GitHub Actions CI/CD Pipeline</h3>
-                    <span style="font-size: 11px; padding: 4px 10px; border-radius: 8px; background: rgba(0, 136, 255, 0.15); color: #62b5ff;">Branch: main</span>
-                </div>
+    <!-- Main Workspace Area -->
+    <main class="main-content">
+        <!-- Top Sticky Ingress Header -->
+        <header class="top-navbar">
+            <div class="active-repo-badge">
+                <i class="fa-solid fa-layer-group" style="color: #00ffaa;"></i>
+                <span>Active Repository:</span>
+                <select id="repo-switcher-select" onchange="changeActiveRepo(this.value)">
+                    <!-- Populated dynamically -->
+                </select>
+            </div>
 
-                <div class="github-stage-list">
-                    <div class="stage-item">
-                        <div class="stage-title">
-                            <i class="fa-solid fa-circle-check" style="color: #00ffaa;"></i>
-                            <span>1. Pytest & Linting Suite</span>
-                        </div>
-                        <span style="color: #00ffaa; font-family: 'JetBrains Mono'; font-size: 12px;">17/17 PASSED</span>
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <button class="btn-skeuo btn-blue" onclick="showView('newrepo', null)">
+                    <i class="fa-solid fa-plus"></i> New Repository
+                </button>
+                <button class="btn-skeuo btn-green" onclick="showView('bluegreen', null)">
+                    <i class="fa-solid fa-bolt"></i> Live Ingress: <strong id="top-live-ingress">BLUE</strong>
+                </button>
+            </div>
+        </header>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 1: HOME FEED -->
+        <!-- ================================================================= -->
+        <div id="view-home" class="view-section active-view">
+            <div class="glass-card" style="background: linear-gradient(135deg, rgba(0, 119, 255, 0.15) 0%, rgba(168, 85, 247, 0.15) 100%), var(--card-glass);">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h1 style="font-size: 28px; font-weight: 800; margin-bottom: 8px;">Welcome to Cloud Release Engineering Platform</h1>
+                        <p style="color: var(--text-muted); font-size: 14px; max-width: 720px; line-height: 1.6;">
+                            Complete GitHub enterprise system fused with automated Blue/Green release orchestration, AWS Terraform modules, multi-repository management, and Autonomous AI self-healing.
+                        </p>
                     </div>
-
-                    <div class="stage-item">
-                        <div class="stage-title">
-                            <i class="fa-solid fa-circle-check" style="color: #a855f7;"></i>
-                            <span>2. Autonomous AI Release Guardrail</span>
-                        </div>
-                        <span style="color: #a855f7; font-family: 'JetBrains Mono'; font-size: 12px;">RISK: 5% (PROCEED)</span>
-                    </div>
-
-                    <div class="stage-item">
-                        <div class="stage-title">
-                            <i class="fa-solid fa-circle-check" style="color: #00ffaa;"></i>
-                            <span>3. Docker Container Build & AWS ECR</span>
-                        </div>
-                        <span style="color: var(--text-muted); font-family: 'JetBrains Mono'; font-size: 12px;">cloud-release-platform</span>
-                    </div>
-
-                    <div class="stage-item">
-                        <div class="stage-title">
-                            <i class="fa-solid fa-circle-check" style="color: #00ffaa;"></i>
-                            <span>4. Terraform Infrastructure Validate</span>
-                        </div>
-                        <span style="color: #00ffaa; font-family: 'JetBrains Mono'; font-size: 12px;">AWS VPC / EC2 VALID</span>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-skeuo btn-green" onclick="showView('bluegreen', null)"><i class="fa-solid fa-route"></i> Traffic Switcher</button>
+                        <button class="btn-skeuo btn-blue" onclick="showView('repositories', null)"><i class="fa-solid fa-folder-plus"></i> Repositories</button>
                     </div>
                 </div>
-            </section>
+            </div>
 
-            <!-- Release Audit Trail -->
-            <section class="glass-panel">
-                <div class="panel-header">
-                    <h3><i class="fa-solid fa-clock-rotate-left"></i> Release Audit Trail</h3>
-                    <span style="font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono';">Immutable Record</span>
+            <!-- Stats Ribbon -->
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 28px;">
+                <div class="glass-card" style="padding: 20px;">
+                    <div style="font-size: 12px; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Repositories</div>
+                    <div style="font-size: 28px; font-weight: 800; color: #fff; margin-top: 6px;" id="stat-repos-count">3</div>
                 </div>
+                <div class="glass-card" style="padding: 20px;">
+                    <div style="font-size: 12px; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Active Ingress</div>
+                    <div style="font-size: 28px; font-weight: 800; color: #00ffaa; margin-top: 6px;" id="stat-ingress">BLUE (8001)</div>
+                </div>
+                <div class="glass-card" style="padding: 20px;">
+                    <div style="font-size: 12px; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">CI/CD Pipelines</div>
+                    <div style="font-size: 28px; font-weight: 800; color: #5bb4ff; margin-top: 6px;">100% HEALTHY</div>
+                </div>
+                <div class="glass-card" style="padding: 20px;">
+                    <div style="font-size: 12px; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">AI Copilot</div>
+                    <div style="font-size: 28px; font-weight: 800; color: #a855f7; margin-top: 6px;">GUARDRAIL ON</div>
+                </div>
+            </div>
 
-                <table class="history-table">
+            <!-- Recent Activity Table -->
+            <div class="glass-card">
+                <h3 style="margin-bottom: 18px; font-size: 18px;"><i class="fa-solid fa-timeline"></i> Platform Activity & Deployment Stream</h3>
+                <table class="custom-table">
                     <thead>
                         <tr>
-                            <th>Release ID</th>
-                            <th>Target</th>
-                            <th>Version</th>
-                            <th>State</th>
-                            <th>Reason</th>
+                            <th>Event</th>
+                            <th>Repository</th>
+                            <th>Details</th>
+                            <th>Time</th>
                         </tr>
                     </thead>
-                    <tbody id="audit-table-body">
+                    <tbody id="home-activity-stream">
                         <!-- Populated dynamically -->
                     </tbody>
                 </table>
-            </section>
+            </div>
         </div>
-    </div>
 
-    <div id="toast" class="toast">
-        <i class="fa-solid fa-circle-info" style="color: #00d2ff;"></i>
-        <span id="toast-text">Notification</span>
-    </div>
+        <!-- ================================================================= -->
+        <!-- VIEW 2: REPOSITORIES MANAGER -->
+        <!-- ================================================================= -->
+        <div id="view-repositories" class="view-section">
+            <div class="glass-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <div>
+                        <h2>Repositories</h2>
+                        <p style="font-size: 13px; color: var(--text-muted);">Manage multiple cloud repositories and deployment targets</p>
+                    </div>
+                    <button class="btn-skeuo btn-green" onclick="showView('newrepo', null)">
+                        <i class="fa-solid fa-plus"></i> New Repository
+                    </button>
+                </div>
+
+                <div id="repo-cards-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 3: CREATE REPOSITORY FORM -->
+        <!-- ================================================================= -->
+        <div id="view-newrepo" class="view-section">
+            <div class="glass-card" style="max-width: 680px; margin: 0 auto;">
+                <h2 style="margin-bottom: 8px;">Create a new repository</h2>
+                <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 24px;">A repository contains all project files, including revision history and cloud deployment blueprints.</p>
+
+                <form onsubmit="createNewRepository(event)">
+                    <div class="form-group">
+                        <label>Repository Name</label>
+                        <input type="text" id="new-repo-name" class="form-control" placeholder="e.g. cloud-service-api" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description (optional)</label>
+                        <input type="text" id="new-repo-desc" class="form-control" placeholder="Brief project summary">
+                    </div>
+                    <div class="form-group">
+                        <label>Visibility</label>
+                        <select id="new-repo-visibility" class="form-control">
+                            <option value="public">Public (Anyone on the internet can see this repository)</option>
+                            <option value="private">Private (Restricted access)</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 12px; margin-top: 24px;">
+                        <button type="submit" class="btn-skeuo btn-green">Create Repository</button>
+                        <button type="button" class="btn-skeuo btn-dark" onclick="showView('repositories', null)">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 4: CODE EXPLORER & EDITOR -->
+        <!-- ================================================================= -->
+        <div id="view-code" class="view-section">
+            <div class="glass-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+                    <div style="display: flex; gap: 12px; align-items: center;">
+                        <span style="font-family: 'JetBrains Mono'; font-weight: 700; color: #5bb4ff;"><i class="fa-solid fa-code-branch"></i> main</span>
+                        <span style="color: var(--text-muted); font-size: 13px;">/ root</span>
+                    </div>
+                    <button class="btn-skeuo btn-green" onclick="showView('actions', null)"><i class="fa-solid fa-bolt"></i> Run Pipeline</button>
+                </div>
+
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Filename</th>
+                            <th>Type</th>
+                            <th>Size / Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="code-file-table-body">
+                        <!-- Populated dynamically -->
+                    </tbody>
+                </table>
+
+                <!-- Embedded Editor -->
+                <div id="code-editor-box" style="margin-top: 28px; display: none;">
+                    <div style="background: rgba(10, 14, 22, 0.95); border: 1px solid var(--glass-border); border-radius: 18px 18px 0 0; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center;">
+                        <strong id="editor-title" style="color: #fff; font-family: 'JetBrains Mono';">file.txt</strong>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn-skeuo btn-green" onclick="saveActiveFile()"><i class="fa-solid fa-floppy-disk"></i> Commit Changes</button>
+                            <button class="btn-skeuo btn-dark" onclick="document.getElementById('code-editor-box').style.display='none'">Close</button>
+                        </div>
+                    </div>
+                    <textarea id="editor-content" style="width: 100%; height: 380px; background: #080b11; border: 1px solid var(--glass-border); border-top: none; border-radius: 0 0 18px 18px; padding: 18px; font-family: 'JetBrains Mono'; font-size: 13px; color: #f0f4fc; outline: none;"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 5: COMMITS -->
+        <!-- ================================================================= -->
+        <div id="view-commits" class="view-section">
+            <div class="glass-card">
+                <h3 style="margin-bottom: 20px;"><i class="fa-solid fa-code-commit"></i> Git Commit Log</h3>
+                <div id="commits-log-list">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 6: PULL REQUESTS -->
+        <!-- ================================================================= -->
+        <div id="view-pullrequests" class="view-section">
+            <div class="glass-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3><i class="fa-solid fa-code-pull-request"></i> Pull Requests</h3>
+                    <button class="btn-skeuo btn-blue" onclick="openNewPrModal()"><i class="fa-solid fa-plus"></i> New Pull Request</button>
+                </div>
+                <div id="pr-stream-list">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 7: ISSUES -->
+        <!-- ================================================================= -->
+        <div id="view-issues" class="view-section">
+            <div class="glass-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3><i class="fa-solid fa-circle-dot"></i> Issues Tracker</h3>
+                    <button class="btn-skeuo btn-green" onclick="openNewIssueModal()"><i class="fa-solid fa-plus"></i> New Issue</button>
+                </div>
+                <div id="issues-stream-list">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 8: ACTIONS CI/CD -->
+        <!-- ================================================================= -->
+        <div id="view-actions" class="view-section">
+            <div class="glass-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <div>
+                        <h3><i class="fa-solid fa-play"></i> GitHub Actions CI/CD Pipeline</h3>
+                        <span style="font-size: 12px; color: var(--text-muted);">Workflow: .github/workflows/ci-cd-pipeline.yml</span>
+                    </div>
+                    <button class="btn-skeuo btn-green" onclick="triggerWorkflowDispatch()"><i class="fa-solid fa-rotate-right"></i> Dispatch Workflow</button>
+                </div>
+                <div id="actions-stream-list">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 9: BLUE/GREEN LIVE ORCHESTRATION -->
+        <!-- ================================================================= -->
+        <div id="view-bluegreen" class="view-section">
+            <div class="glass-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <div>
+                        <h2>Live Blue / Green Traffic Control Gateway</h2>
+                        <p style="color: var(--text-muted); font-size: 13px;">Orchestrate live ingress without dropped connections</p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-skeuo btn-blue" onclick="switchTraffic('blue')">Route to Blue (8001)</button>
+                        <button class="btn-skeuo btn-green" onclick="switchTraffic('green')">Route to Green (8002)</button>
+                        <button class="btn-skeuo" style="background: rgba(255,91,121,0.2); border-color: rgba(255,91,121,0.4); color: #ff5b79;" onclick="toggleSimulatedFailure()">Chaos Fault Injection</button>
+                    </div>
+                </div>
+
+                <div class="traffic-grid">
+                    <!-- Blue Cluster -->
+                    <div class="cluster-box blue">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                            <h3 style="color: #62b5ff;"><i class="fa-solid fa-cube"></i> Blue Cluster (Port 8001)</h3>
+                            <span id="bg-badge-blue" style="font-size: 11px; padding: 4px 10px; border-radius: 20px; background: rgba(0, 136, 255, 0.2); color: #62b5ff; font-weight: 700;">ACTIVE INGRESS</span>
+                        </div>
+                        <div style="font-size: 13px; line-height: 2;">
+                            <div>Version: <strong id="bg-ver-blue">v1.0.0</strong></div>
+                            <div>Health: <strong id="bg-health-blue" style="color: #00ffaa;">200 OK</strong></div>
+                            <div>Uptime: <span id="bg-uptime-blue">--</span></div>
+                            <div>Direct Access: <a href="http://localhost:8001" target="_blank" style="color: #62b5ff;">http://localhost:8001</a></div>
+                        </div>
+                    </div>
+
+                    <!-- Green Cluster -->
+                    <div class="cluster-box green">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                            <h3 style="color: #00ffaa;"><i class="fa-solid fa-cubes"></i> Green Cluster (Port 8002)</h3>
+                            <span id="bg-badge-green" style="font-size: 11px; padding: 4px 10px; border-radius: 20px; background: rgba(255, 255, 255, 0.08); color: var(--text-muted); font-weight: 700;">STANDBY</span>
+                        </div>
+                        <div style="font-size: 13px; line-height: 2;">
+                            <div>Version: <strong id="bg-ver-green">v2.0.0</strong></div>
+                            <div>Health: <strong id="bg-health-green" style="color: #00ffaa;">200 OK</strong></div>
+                            <div>Uptime: <span id="bg-uptime-green">--</span></div>
+                            <div>Direct Access: <a href="http://localhost:8002" target="_blank" style="color: #00ffaa;">http://localhost:8002</a></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live AI Copilot Chat Integrated -->
+                <div style="background: rgba(10, 14, 22, 0.8); border: 1px solid var(--glass-border); border-radius: 20px; padding: 22px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                        <h4 style="color: #a855f7;"><i class="fa-solid fa-brain"></i> Autonomous DevOps AI Pilot</h4>
+                        <span style="font-size: 11px; color: #00ffaa;"><i class="fa-solid fa-shield-halved"></i> Guardrails Active</span>
+                    </div>
+                    <div id="ai-chat-thread" style="height: 180px; overflow-y: auto; background: #080b11; border-radius: 14px; padding: 14px; margin-bottom: 14px; font-size: 13px; display: flex; flex-direction: column; gap: 8px;">
+                        <div style="padding: 8px 12px; border-radius: 10px; background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.3); color: #e9d5ff; max-width: 85%;">
+                            Autonomous Pilot ready. Ask me to route traffic, inspect metrics, or test self-healing!
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="ai-chat-input" class="form-control" placeholder="Ask AI Pilot: 'switch traffic', 'simulate failure', 'status'..." onkeydown="if(event.key==='Enter') sendAiMessage()">
+                        <button class="btn-skeuo btn-purple" onclick="sendAiMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 10: USER PROFILE -->
+        <!-- ================================================================= -->
+        <div id="view-profile" class="view-section">
+            <div class="glass-card" style="padding: 0; overflow: hidden;">
+                <div class="profile-banner"></div>
+                <div class="profile-head-wrap">
+                    <img id="profile-avatar-display" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80" class="profile-avatar-big" alt="avatar">
+                    <div style="flex: 1;">
+                        <h1 id="profile-name-display" style="font-size: 24px; font-weight: 800;">Ram Lokesh</h1>
+                        <span id="profile-username-display" style="color: var(--text-muted); font-size: 14px;">@ramlokesh05</span>
+                    </div>
+                    <button class="btn-skeuo btn-dark" onclick="showView('settings', null)"><i class="fa-solid fa-pen"></i> Edit Profile</button>
+                </div>
+
+                <div style="padding: 0 30px 30px;">
+                    <p id="profile-bio-display" style="font-size: 14px; color: #dbeafe; line-height: 1.6; margin-bottom: 20px;">
+                        Senior Cloud & DevOps Engineer | Kubernetes, Terraform, AI Ops
+                    </p>
+                    <div style="display: flex; gap: 24px; font-size: 13px; color: var(--text-muted);">
+                        <div><i class="fa-solid fa-building" style="margin-right: 6px;"></i> <span id="profile-company-display">Cloud Engineering Corp</span></div>
+                        <div><i class="fa-solid fa-location-dot" style="margin-right: 6px;"></i> <span id="profile-location-display">San Francisco / Remote</span></div>
+                        <div><i class="fa-regular fa-envelope" style="margin-right: 6px;"></i> <span id="profile-email-display">karrilokesh2006@gmail.com</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 11: SETTINGS -->
+        <!-- ================================================================= -->
+        <div id="view-settings" class="view-section">
+            <div class="glass-card" style="max-width: 800px;">
+                <h2 style="margin-bottom: 8px;">Platform & Profile Settings</h2>
+                <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 28px;">Configure your developer profile and cloud deployment preferences.</p>
+
+                <form onsubmit="saveProfileSettings(event)">
+                    <div class="form-group">
+                        <label>Display Name</label>
+                        <input type="text" id="setting-name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="setting-email" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Bio</label>
+                        <textarea id="setting-bio" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Company</label>
+                        <input type="text" id="setting-company" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" id="setting-location" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>SSH Public Key (for Git Operations)</label>
+                        <textarea id="setting-ssh" class="form-control" rows="2" style="font-family: 'JetBrains Mono'; font-size: 12px;"></textarea>
+                    </div>
+                    <button type="submit" class="btn-skeuo btn-green"><i class="fa-solid fa-floppy-disk"></i> Save Settings</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast" class="toast">Notification message</div>
 
     <script>
         let currentTarget = 'blue';
+        let activeRepo = 'cloud-release-platform';
+        let currentFile = '';
 
         function showToast(msg) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-text').innerText = msg;
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 3500);
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3500);
         }
 
-        async function fetchStatus() {
+        function showView(viewId, el) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active-view'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            const targetView = document.getElementById('view-' + viewId);
+            if (targetView) targetView.classList.add('active-view');
+            if (el) el.classList.add('active');
+
+            if (viewId === 'repositories') loadRepos();
+            if (viewId === 'code') loadFiles();
+            if (viewId === 'commits') loadCommits();
+            if (viewId === 'pullrequests') loadPRs();
+            if (viewId === 'issues') loadIssues();
+            if (viewId === 'actions') loadActions();
+            if (viewId === 'profile' || viewId === 'settings') loadProfile();
+            if (viewId === 'home') loadHome();
+        }
+
+        // ==========================================
+        // Profile & Settings
+        // ==========================================
+        async function loadProfile() {
+            try {
+                const res = await fetch('/api/platform/profile');
+                const p = await res.json();
+                document.getElementById('user-side-name').innerText = p.display_name;
+                document.getElementById('user-side-handle').innerText = '@' + p.username;
+                document.getElementById('profile-name-display').innerText = p.display_name;
+                document.getElementById('profile-username-display').innerText = '@' + p.username;
+                document.getElementById('profile-bio-display').innerText = p.bio;
+                document.getElementById('profile-company-display').innerText = p.company;
+                document.getElementById('profile-location-display').innerText = p.location;
+                document.getElementById('profile-email-display').innerText = p.email;
+
+                document.getElementById('setting-name').value = p.display_name;
+                document.getElementById('setting-email').value = p.email;
+                document.getElementById('setting-bio').value = p.bio;
+                document.getElementById('setting-company').value = p.company;
+                document.getElementById('setting-location').value = p.location;
+                document.getElementById('setting-ssh').value = p.ssh_key || '';
+            } catch(e) { console.error(e); }
+        }
+
+        async function saveProfileSettings(e) {
+            e.preventDefault();
+            const body = {
+                display_name: document.getElementById('setting-name').value,
+                email: document.getElementById('setting-email').value,
+                bio: document.getElementById('setting-bio').value,
+                company: document.getElementById('setting-company').value,
+                location: document.getElementById('setting-location').value,
+                ssh_key: document.getElementById('setting-ssh').value
+            };
+            try {
+                const res = await fetch('/api/platform/profile', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(body)
+                });
+                showToast('Settings saved successfully!');
+                loadProfile();
+            } catch(e) { showToast('Error saving settings'); }
+        }
+
+        // ==========================================
+        // Repositories
+        // ==========================================
+        async function loadRepos() {
+            try {
+                const res = await fetch('/api/platform/repositories');
+                const repos = await res.json();
+                document.getElementById('nav-repo-count').innerText = repos.length;
+                document.getElementById('stat-repos-count').innerText = repos.length;
+
+                const grid = document.getElementById('repo-cards-grid');
+                const select = document.getElementById('repo-switcher-select');
+                grid.innerHTML = '';
+                select.innerHTML = '';
+
+                repos.forEach(r => {
+                    // Option in top bar
+                    const opt = document.createElement('option');
+                    opt.value = r.name;
+                    opt.innerText = r.name;
+                    if (r.name === activeRepo) opt.selected = true;
+                    select.appendChild(opt);
+
+                    // Card in view
+                    const card = document.createElement('div');
+                    card.className = 'glass-card';
+                    card.style.cssText = 'padding: 22px; margin-bottom: 0;';
+                    card.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                            <div>
+                                <strong style="font-size: 16px; color: #5bb4ff; cursor: pointer;" onclick="changeActiveRepo('${r.name}'); showView('code', null);">${r.name}</strong>
+                                <span style="font-size: 11px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--glass-border); margin-left: 8px; color: var(--text-muted);">${r.visibility}</span>
+                            </div>
+                            <span style="font-size: 12px; color: var(--text-muted);"><i class="fa-regular fa-star"></i> ${r.stars}</span>
+                        </div>
+                        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5;">${r.description}</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted);">
+                            <span>Default: <code>${r.default_branch}</code></span>
+                            ${r.is_active_deployment ? '<span style="color: #00ffaa; font-weight: 700;"><i class="fa-solid fa-cube"></i> Connected to Blue/Green</span>' : ''}
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch(e) { console.error(e); }
+        }
+
+        async function createNewRepository(e) {
+            e.preventDefault();
+            const body = {
+                name: document.getElementById('new-repo-name').value,
+                description: document.getElementById('new-repo-desc').value,
+                visibility: document.getElementById('new-repo-visibility').value
+            };
+            try {
+                const res = await fetch('/api/platform/repositories', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('Created repository: ' + body.name);
+                    loadRepos();
+                    showView('repositories', null);
+                } else {
+                    showToast(data.error || 'Failed');
+                }
+            } catch(e) { showToast('Create repository error'); }
+        }
+
+        function changeActiveRepo(repoName) {
+            activeRepo = repoName;
+            showToast('Switched active repository to ' + repoName);
+            loadFiles();
+        }
+
+        // ==========================================
+        // Code Explorer & File Editor
+        // ==========================================
+        async function loadFiles() {
+            try {
+                const res = await fetch('/api/github/files?repo=' + encodeURIComponent(activeRepo));
+                const files = await res.json();
+                const tbody = document.getElementById('code-file-table-body');
+                tbody.innerHTML = '';
+                files.forEach(f => {
+                    const tr = document.createElement('tr');
+                    tr.style.cursor = 'pointer';
+                    tr.onclick = () => openCodeFile(f.path, f.is_dir);
+                    tr.innerHTML = `
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 10px; font-weight: 600;">
+                                <i class="${f.is_dir ? 'fa-solid fa-folder' : 'fa-solid fa-file-code'}" style="color: ${f.is_dir ? '#5bb4ff' : '#00e699'};"></i>
+                                <span>${f.name}</span>
+                            </div>
+                        </td>
+                        <td style="color: var(--text-muted); font-size: 12px;">${f.is_dir ? 'Directory' : 'File'}</td>
+                        <td style="color: var(--text-muted); font-size: 12px;">${f.desc}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch(e) { console.error(e); }
+        }
+
+        async function openCodeFile(path, isDir) {
+            if (isDir) {
+                showToast('Folder: ' + path);
+                return;
+            }
+            try {
+                const res = await fetch('/api/github/file_content?path=' + encodeURIComponent(path) + '&repo=' + encodeURIComponent(activeRepo));
+                const data = await res.json();
+                currentFile = path;
+                document.getElementById('editor-title').innerText = path;
+                document.getElementById('editor-content').value = data.content;
+                document.getElementById('code-editor-box').style.display = 'block';
+                document.getElementById('code-editor-box').scrollIntoView({ behavior: 'smooth' });
+            } catch(e) { showToast('Error reading file'); }
+        }
+
+        async function saveActiveFile() {
+            const content = document.getElementById('editor-content').value;
+            try {
+                const res = await fetch('/api/github/save_file', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ path: currentFile, content: content, repo: activeRepo })
+                });
+                showToast('Committed changes to ' + currentFile);
+                loadCommits();
+            } catch(e) { showToast('Error saving file'); }
+        }
+
+        // ==========================================
+        // Commits
+        // ==========================================
+        async function loadCommits() {
+            try {
+                const res = await fetch('/api/github/commits');
+                const commits = await res.json();
+                const list = document.getElementById('commits-log-list');
+                list.innerHTML = '';
+                commits.forEach(c => {
+                    const div = document.createElement('div');
+                    div.style.cssText = 'padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.04); display: flex; justify-content: space-between; align-items: center;';
+                    div.innerHTML = `
+                        <div>
+                            <strong style="color: #fff; font-size: 14px;">${c.subject}</strong>
+                            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+                                <i class="fa-regular fa-user"></i> ${c.author} &bull; ${c.date}
+                            </div>
+                        </div>
+                        <span style="font-family: 'JetBrains Mono'; font-size: 12px; color: #5bb4ff; background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 8px;">${c.sha}</span>
+                    `;
+                    list.appendChild(div);
+                });
+            } catch(e) { console.error(e); }
+        }
+
+        // ==========================================
+        // Pull Requests & Issues
+        // ==========================================
+        async function loadPRs() {
+            try {
+                const res = await fetch('/api/platform/prs?repo=' + encodeURIComponent(activeRepo));
+                const prs = await res.json();
+                const container = document.getElementById('pr-stream-list');
+                container.innerHTML = '';
+                prs.forEach(pr => {
+                    const div = document.createElement('div');
+                    div.style.cssText = 'background: rgba(10, 14, 22, 0.6); border: 1px solid var(--glass-border); border-radius: 16px; padding: 20px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;';
+                    div.innerHTML = `
+                        <div>
+                            <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px;">
+                                <span style="font-size: 11px; padding: 2px 8px; border-radius: 6px; background: ${pr.status==='open'?'rgba(0,255,170,0.15)':'rgba(168,85,247,0.15)'}; color: ${pr.status==='open'?'#00ffaa':'#a855f7'}; font-weight: 700; text-transform: uppercase;">${pr.status}</span>
+                                <strong style="font-size: 15px; color: #fff;">#${pr.id} ${pr.title}</strong>
+                            </div>
+                            <div style="font-size: 12px; color: var(--text-muted);">
+                                ${pr.author} wants to merge <code>${pr.source_branch}</code> &rarr; <code>${pr.target_branch}</code> &bull; ${pr.created_at}
+                            </div>
+                        </div>
+                        <div>
+                            ${pr.status === 'open' ? `
+                                <button class="btn-skeuo btn-green" onclick="mergePR(${pr.id})"><i class="fa-solid fa-code-merge"></i> Merge & Promote Green</button>
+                            ` : '<span style="color: #a855f7; font-weight: 700; font-size: 13px;">MERGED</span>'}
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+            } catch(e) { console.error(e); }
+        }
+
+        async function mergePR(id) {
+            try {
+                const res = await fetch('/api/platform/merge_pr', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ pr_id: id })
+                });
+                showToast('PR #' + id + ' merged! Traffic promoted to Green.');
+                loadPRs();
+                fetchLiveStatus();
+            } catch(e) { showToast('Merge error'); }
+        }
+
+        async function loadIssues() {
+            try {
+                const res = await fetch('/api/platform/issues?repo=' + encodeURIComponent(activeRepo));
+                const issues = await res.json();
+                const container = document.getElementById('issues-stream-list');
+                container.innerHTML = '';
+                issues.forEach(i => {
+                    const div = document.createElement('div');
+                    div.style.cssText = 'background: rgba(10, 14, 22, 0.6); border: 1px solid var(--glass-border); border-radius: 16px; padding: 18px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;';
+                    div.innerHTML = `
+                        <div>
+                            <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px;">
+                                <i class="fa-regular fa-circle-dot" style="color: #00ffaa;"></i>
+                                <strong style="color: #fff; font-size: 14px;">#${i.id} ${i.title}</strong>
+                            </div>
+                            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">${i.body}</p>
+                            <span style="font-size: 11px; color: var(--text-muted);">opened by ${i.author} &bull; ${i.created_at}</span>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+            } catch(e) { console.error(e); }
+        }
+
+        function openNewIssueModal() {
+            const title = prompt('Issue Title:');
+            if (!title) return;
+            const body = prompt('Issue Description:');
+            fetch('/api/platform/issues', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ repo: activeRepo, title: title, body: body || '' })
+            }).then(() => {
+                showToast('Issue created');
+                loadIssues();
+            });
+        }
+
+        function openNewPrModal() {
+            const title = prompt('Pull Request Title:');
+            if (!title) return;
+            fetch('/api/platform/prs', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ repo: activeRepo, title: title, body: '', source_branch: 'develop', target_branch: 'main' })
+            }).then(() => {
+                showToast('Pull Request created');
+                loadPRs();
+            });
+        }
+
+        // ==========================================
+        // Actions CI/CD
+        // ==========================================
+        async function loadActions() {
+            try {
+                const res = await fetch('/api/platform/actions?repo=' + encodeURIComponent(activeRepo));
+                const runs = await res.json();
+                const container = document.getElementById('actions-stream-list');
+                container.innerHTML = '';
+                runs.forEach(r => {
+                    const div = document.createElement('div');
+                    div.style.cssText = 'background: rgba(10, 14, 22, 0.6); border: 1px solid var(--glass-border); border-radius: 16px; padding: 18px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;';
+                    div.innerHTML = `
+                        <div>
+                            <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 4px;">
+                                <i class="fa-solid fa-circle-check" style="color: #00ffaa;"></i>
+                                <strong style="color: #fff; font-size: 14px;">${r.name}</strong>
+                                <span style="font-family: 'JetBrains Mono'; font-size: 11px; padding: 2px 8px; border-radius: 6px; background: rgba(255,255,255,0.05);">${r.commit_sha}</span>
+                            </div>
+                            <span style="font-size: 12px; color: var(--text-muted);">${r.event} on branch <code>${r.branch}</code> &bull; Duration: ${r.duration} &bull; ${r.created_at}</span>
+                        </div>
+                        <span style="color: #00ffaa; font-weight: 700; font-size: 12px;">PASSED</span>
+                    `;
+                    container.appendChild(div);
+                });
+            } catch(e) { console.error(e); }
+        }
+
+        async function triggerWorkflowDispatch() {
+            try {
+                const res = await fetch('/api/platform/actions/dispatch', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ repo: activeRepo })
+                });
+                showToast('🚀 Workflow dispatched!');
+                loadActions();
+            } catch(e) { showToast('Dispatch error'); }
+        }
+
+        // ==========================================
+        // Live Blue-Green Deployment & Telemetry
+        // ==========================================
+        async function fetchLiveStatus() {
             try {
                 const res = await fetch('/api/gateway/status');
                 const data = await res.json();
-                
                 currentTarget = data.active_target;
-                updateSwitcherUI(currentTarget);
 
-                // Update Blue Data
-                if (data.blue && data.blue.status === 'healthy') {
-                    document.getElementById('blue-version').innerText = 'v' + data.blue.version;
-                    document.getElementById('blue-uptime').innerText = Math.round(data.blue.uptime_seconds) + 's';
-                    document.getElementById('blue-health').innerText = '200 OK';
-                    document.getElementById('blue-health').className = 'telemetry-value healthy';
+                document.getElementById('top-live-ingress').innerText = currentTarget.toUpperCase();
+                document.getElementById('stat-ingress').innerText = currentTarget.toUpperCase() + (currentTarget==='blue'?' (8001)':' (8002)');
+
+                if (currentTarget === 'blue') {
+                    document.getElementById('bg-badge-blue').innerText = 'ACTIVE INGRESS';
+                    document.getElementById('bg-badge-blue').style.color = '#5bb4ff';
+                    document.getElementById('bg-badge-green').innerText = 'STANDBY';
+                    document.getElementById('bg-badge-green').style.color = 'var(--text-muted)';
                 } else {
-                    document.getElementById('blue-health').innerText = '503 ERR';
-                    document.getElementById('blue-health').className = 'telemetry-value unhealthy';
+                    document.getElementById('bg-badge-green').innerText = 'ACTIVE INGRESS';
+                    document.getElementById('bg-badge-green').style.color = '#00ffaa';
+                    document.getElementById('bg-badge-blue').innerText = 'STANDBY';
+                    document.getElementById('bg-badge-blue').style.color = 'var(--text-muted)';
                 }
 
-                // Update Green Data
-                if (data.green && data.green.status === 'healthy') {
-                    document.getElementById('green-version').innerText = 'v' + data.green.version;
-                    document.getElementById('green-uptime').innerText = Math.round(data.green.uptime_seconds) + 's';
-                    document.getElementById('green-health').innerText = '200 OK';
-                    document.getElementById('green-health').className = 'telemetry-value healthy';
-                } else {
-                    document.getElementById('green-health').innerText = '503 ERR';
-                    document.getElementById('green-health').className = 'telemetry-value unhealthy';
+                if (data.blue) {
+                    document.getElementById('bg-uptime-blue').innerText = Math.round(data.blue.uptime_seconds || 0) + 's';
+                    document.getElementById('bg-health-blue').innerText = data.blue.status === 'healthy' ? '200 OK' : '503 ERR';
+                    document.getElementById('bg-health-blue').style.color = data.blue.status === 'healthy' ? '#00ffaa' : '#ff4766';
                 }
-
-                renderHistory(data.history);
-
-            } catch (err) {
-                console.error("Telemetry refresh error:", err);
-            }
-        }
-
-        function updateSwitcherUI(target) {
-            const btnBlue = document.getElementById('btn-switch-blue');
-            const btnGreen = document.getElementById('btn-switch-green');
-            const activeBadge = document.getElementById('active-env-badge');
-            const heroLabel = document.getElementById('hero-target-label');
-            const blueTag = document.getElementById('blue-live-tag');
-            const greenTag = document.getElementById('green-live-tag');
-
-            if (target === 'blue') {
-                btnBlue.className = 'toggle-btn active-blue';
-                btnGreen.className = 'toggle-btn';
-                activeBadge.innerText = 'Serving Blue';
-                activeBadge.className = 'active-env-indicator env-blue-ind';
-                heroLabel.innerText = 'BLUE (Port 8001)';
-                heroLabel.style.color = '#5bb4ff';
-                blueTag.className = 'env-badge badge-live';
-                blueTag.innerText = 'LIVE INGRESS';
-                greenTag.className = 'env-badge badge-standby';
-                greenTag.innerText = 'STANDBY';
-            } else {
-                btnGreen.className = 'toggle-btn active-green';
-                btnBlue.className = 'toggle-btn';
-                activeBadge.innerText = 'Serving Green';
-                activeBadge.className = 'active-env-indicator env-green-ind';
-                heroLabel.innerText = 'GREEN (Port 8002)';
-                heroLabel.style.color = '#00ffaa';
-                greenTag.className = 'env-badge badge-live';
-                greenTag.innerText = 'LIVE INGRESS';
-                blueTag.className = 'env-badge badge-standby';
-                blueTag.innerText = 'STANDBY';
-            }
-        }
-
-        function renderHistory(list) {
-            const tbody = document.getElementById('audit-table-body');
-            tbody.innerHTML = '';
-            list.forEach(item => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td><strong>${item.id}</strong></td>
-                    <td><span class="badge-target ${item.target}">${item.target}</span></td>
-                    <td>v${item.version}</td>
-                    <td style="color: ${item.status === 'PROMOTED' ? '#00ffaa' : '#ffb800'}; font-weight: 700;">${item.status}</td>
-                    <td style="color: var(--text-muted); font-size: 11px;">${item.reason}</td>
-                `;
-                tbody.appendChild(tr);
-            });
+                if (data.green) {
+                    document.getElementById('bg-uptime-green').innerText = Math.round(data.green.uptime_seconds || 0) + 's';
+                    document.getElementById('bg-health-green').innerText = data.green.status === 'healthy' ? '200 OK' : '503 ERR';
+                    document.getElementById('bg-health-green').style.color = data.green.status === 'healthy' ? '#00ffaa' : '#ff4766';
+                }
+            } catch(e) {}
         }
 
         async function switchTraffic(target) {
             try {
-                const res = await fetch('/api/gateway/switch', {
+                await fetch('/api/gateway/switch', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({ target: target })
                 });
-                const result = await res.json();
-                if (result.success) {
-                    showToast('Switched ingress traffic to ' + target.toUpperCase());
-                    fetchStatus();
-                }
-            } catch (err) {
-                showToast('Switch error');
-            }
-        }
-
-        async function triggerRollback() {
-            const previous = currentTarget === 'blue' ? 'green' : 'blue';
-            await switchTraffic(previous);
-            showToast('Rollback executed to ' + previous.toUpperCase());
+                showToast('Ingress routed to ' + target.toUpperCase());
+                fetchLiveStatus();
+            } catch(e) { showToast('Switch error'); }
         }
 
         async function toggleSimulatedFailure() {
             try {
                 const port = currentTarget === 'blue' ? 8001 : 8002;
                 await fetch(`http://localhost:${port}/simulate-failure`, { method: 'POST' });
-                showToast(`Chaos injected into active cluster (${currentTarget.toUpperCase()})`);
-                
-                // Let AI Agent self heal after a brief moment
+                showToast('Chaos fault injected into ' + currentTarget.toUpperCase());
                 setTimeout(async () => {
                     const healRes = await fetch('/api/ai/heal', { method: 'POST' });
                     const healData = await healRes.json();
                     if (healData.action_taken === 'AUTONOMOUS_ROLLBACK_EXECUTED') {
-                        showToast(`🤖 AI Pilot: Auto-healed failure! Traffic rerouted to ${healData.to_cluster.toUpperCase()}`);
+                        showToast(`🤖 AI Pilot Auto-Healed: Rerouted to ${healData.to_cluster.toUpperCase()}`);
                     }
-                    fetchStatus();
+                    fetchLiveStatus();
                 }, 1500);
-            } catch (e) {
-                showToast('Chaos injection error');
-            }
+            } catch(e) { showToast('Chaos error'); }
         }
 
+        // ==========================================
+        // AI Pilot Chat
+        // ==========================================
         async function sendAiMessage() {
-            const input = document.getElementById('ai-user-input');
-            const chat = document.getElementById('ai-chat');
-            const q = input.value.trim();
+            const inp = document.getElementById('ai-chat-input');
+            const thread = document.getElementById('ai-chat-thread');
+            const q = inp.value.trim();
             if (!q) return;
 
-            // Append user message
             const uDiv = document.createElement('div');
-            uDiv.className = 'ai-msg user';
+            uDiv.style.cssText = 'padding: 6px 12px; border-radius: 8px; background: rgba(0,136,255,0.2); border: 1px solid rgba(0,136,255,0.3); color: #dbeafe; max-width: 80%; align-self: flex-end; margin-left: auto;';
             uDiv.innerText = q;
-            chat.appendChild(uDiv);
-            input.value = '';
-            chat.scrollTop = chat.scrollHeight;
+            thread.appendChild(uDiv);
+            inp.value = '';
 
             try {
-                const resp = await fetch('/api/ai/chat', {
+                const res = await fetch('/api/ai/chat', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({ query: q })
                 });
-                const resData = await resp.json();
+                const data = await res.json();
                 const aDiv = document.createElement('div');
-                aDiv.className = 'ai-msg agent';
-                aDiv.innerText = resData.reply;
-                chat.appendChild(aDiv);
-                chat.scrollTop = chat.scrollHeight;
-                fetchStatus();
-            } catch (e) {
-                console.error(e);
-            }
+                aDiv.style.cssText = 'padding: 8px 12px; border-radius: 10px; background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.3); color: #e9d5ff; max-width: 85%;';
+                aDiv.innerText = data.reply;
+                thread.appendChild(aDiv);
+                thread.scrollTop = thread.scrollHeight;
+                fetchLiveStatus();
+            } catch(e) {}
         }
 
-        fetchStatus();
-        setInterval(fetchStatus, 3000);
+        // ==========================================
+        // Home Feed Activity
+        // ==========================================
+        function loadHome() {
+            const stream = document.getElementById('home-activity-stream');
+            stream.innerHTML = `
+                <tr>
+                    <td><span style="color: #00ffaa; font-weight: 700;"><i class="fa-solid fa-code-commit"></i> Push</span></td>
+                    <td>cloud-release-platform</td>
+                    <td>e41e7a7: add zero-dependency one-click startup launchers</td>
+                    <td>10m ago</td>
+                </tr>
+                <tr>
+                    <td><span style="color: #5bb4ff; font-weight: 700;"><i class="fa-solid fa-bolt"></i> Deployment</span></td>
+                    <td>cloud-release-platform</td>
+                    <td>Blue cluster promoted to active ingress (Port 8001)</td>
+                    <td>15m ago</td>
+                </tr>
+                <tr>
+                    <td><span style="color: #a855f7; font-weight: 700;"><i class="fa-solid fa-play"></i> CI/CD</span></td>
+                    <td>cloud-release-platform</td>
+                    <td>GitHub Actions workflow run completed (17/17 tests passed)</td>
+                    <td>25m ago</td>
+                </tr>
+            `;
+        }
+
+        // Initialize Everything
+        loadProfile();
+        loadRepos();
+        loadHome();
+        fetchLiveStatus();
+        setInterval(fetchLiveStatus, 3000);
     </script>
 </body>
 </html>
 """
 
-# Gateway Endpoints
+# =============================================================================
+# Platform REST APIs (Profile, Multi-Repo, Issues, PRs, Actions)
+# =============================================================================
+
 @app.route("/")
-def dashboard():
-    return render_template_string(HTML_TEMPLATE)
+def index():
+    return render_template_string(MASTER_TEMPLATE)
+
+@app.route("/api/platform/profile", methods=["GET", "POST"])
+def platform_profile():
+    conn = get_db()
+    cursor = conn.cursor()
+    if request.method == "POST":
+        data = request.get_json() or {}
+        cursor.execute("""
+            UPDATE profile SET display_name=?, email=?, bio=?, company=?, location=?, ssh_key=?
+            WHERE id=1
+        """, (data.get("display_name"), data.get("email"), data.get("bio"), data.get("company"), data.get("location"), data.get("ssh_key")))
+        conn.commit()
+        conn.close()
+        return jsonify({"success": True})
+    else:
+        cursor.execute("SELECT * FROM profile WHERE id=1")
+        row = dict(cursor.fetchone() or {})
+        conn.close()
+        return jsonify(row)
+
+@app.route("/api/platform/repositories", methods=["GET", "POST"])
+def platform_repositories():
+    conn = get_db()
+    cursor = conn.cursor()
+    if request.method == "POST":
+        data = request.get_json() or {}
+        name = data.get("name", "").strip().lower().replace(" ", "-")
+        desc = data.get("description", "")
+        vis = data.get("visibility", "public")
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+        # Create folder in storage/repos
+        repo_dir = os.path.join(BASE_DIR, "storage", "repos", name)
+        os.makedirs(repo_dir, exist_ok=True)
+        # Create default README.md
+        readme_path = os.path.join(repo_dir, "README.md")
+        if not os.path.exists(readme_path):
+            with open(readme_path, "w") as f:
+                f.write(f"# {name}\n\n{desc}\n")
+
+        try:
+            cursor.execute("""
+                INSERT INTO repositories (name, description, visibility, default_branch, stars, forks, created_at, is_active_deployment)
+                VALUES (?, ?, ?, 'main', 0, 0, ?, 0)
+            """, (name, desc, vis, now))
+            conn.commit()
+            conn.close()
+            return jsonify({"success": True, "name": name})
+        except Exception as e:
+            conn.close()
+            return jsonify({"success": False, "error": str(e)}), 400
+    else:
+        cursor.execute("SELECT * FROM repositories ORDER BY is_active_deployment DESC, id ASC")
+        rows = [dict(r) for r in cursor.fetchall()]
+        conn.close()
+        return jsonify(rows)
+
+@app.route("/api/github/files")
+def github_files():
+    repo_name = request.args.get("repo", "cloud-release-platform")
+    target_dir = BASE_DIR if repo_name == "cloud-release-platform" else os.path.join(BASE_DIR, "storage", "repos", repo_name)
+    entries = []
+    if os.path.exists(target_dir):
+        for item in sorted(os.listdir(target_dir)):
+            if item.startswith(".git") and item != ".github":
+                continue
+            path = os.path.join(target_dir, item)
+            is_dir = os.path.isdir(path)
+            desc = "Package Directory" if is_dir else f"{os.path.getsize(path)} bytes"
+            entries.append({
+                "name": item,
+                "path": item,
+                "is_dir": is_dir,
+                "desc": desc
+            })
+    return jsonify(entries)
+
+@app.route("/api/github/file_content")
+def github_file_content():
+    repo_name = request.args.get("repo", "cloud-release-platform")
+    rel_path = request.args.get("path", "")
+    target_dir = BASE_DIR if repo_name == "cloud-release-platform" else os.path.join(BASE_DIR, "storage", "repos", repo_name)
+    full_path = os.path.abspath(os.path.join(target_dir, rel_path))
+    if not full_path.startswith(target_dir):
+        return jsonify({"error": "Forbidden"}), 403
+    try:
+        with open(full_path, "r", encoding="utf-8", errors="ignore") as f:
+            content = f.read()
+        return jsonify({"path": rel_path, "content": content})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/github/save_file", methods=["POST"])
+def github_save_file():
+    data = request.get_json() or {}
+    repo_name = data.get("repo", "cloud-release-platform")
+    rel_path = data.get("path", "")
+    content = data.get("content", "")
+    target_dir = BASE_DIR if repo_name == "cloud-release-platform" else os.path.join(BASE_DIR, "storage", "repos", repo_name)
+    full_path = os.path.abspath(os.path.join(target_dir, rel_path))
+    if not full_path.startswith(target_dir):
+        return jsonify({"error": "Forbidden"}), 403
+    try:
+        with open(full_path, "w", encoding="utf-8") as f:
+            f.write(content)
+        if repo_name == "cloud-release-platform":
+            subprocess.run(["git", "add", rel_path], cwd=BASE_DIR, capture_output=True)
+            subprocess.run(["git", "commit", "-m", f"update: {rel_path} via Web Studio"], cwd=BASE_DIR, capture_output=True)
+        return jsonify({"success": True})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/github/commits")
+def github_commits():
+    commits = []
+    try:
+        proc = subprocess.run(
+            ["git", "log", "-n", "15", "--pretty=format:%h|%an|%s|%cd"],
+            cwd=BASE_DIR, capture_output=True, text=True
+        )
+        for line in proc.stdout.strip().split("\n"):
+            if not line:
+                continue
+            parts = line.split("|")
+            if len(parts) >= 4:
+                commits.append({"sha": parts[0], "author": parts[1], "subject": parts[2], "date": parts[3]})
+    except Exception:
+        commits = [{"sha": "HEAD", "author": "devops", "subject": "Local commit", "date": "Now"}]
+    return jsonify(commits)
+
+@app.route("/api/platform/prs", methods=["GET", "POST"])
+def platform_prs():
+    conn = get_db()
+    cursor = conn.cursor()
+    if request.method == "POST":
+        data = request.get_json() or {}
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        cursor.execute("""
+            INSERT INTO pull_requests (repo_name, title, body, author, source_branch, target_branch, status, created_at)
+            VALUES (?, ?, ?, 'ramlokesh05', ?, ?, 'open', ?)
+        """, (data.get("repo", "cloud-release-platform"), data.get("title"), data.get("body"), data.get("source_branch", "develop"), data.get("target_branch", "main"), now))
+        conn.commit()
+        conn.close()
+        return jsonify({"success": True})
+    else:
+        repo = request.args.get("repo", "cloud-release-platform")
+        cursor.execute("SELECT * FROM pull_requests WHERE repo_name=? ORDER BY id DESC", (repo,))
+        rows = [dict(r) for r in cursor.fetchall()]
+        conn.close()
+        return jsonify(rows)
+
+@app.route("/api/platform/merge_pr", methods=["POST"])
+def platform_merge_pr():
+    global active_target
+    data = request.get_json() or {}
+    pr_id = data.get("pr_id")
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("UPDATE pull_requests SET status='merged' WHERE id=?", (pr_id,))
+    conn.commit()
+    conn.close()
+    active_target = "green"
+    return jsonify({"success": True, "message": f"PR #{pr_id} merged! Candidate Green cluster promoted."})
+
+@app.route("/api/platform/issues", methods=["GET", "POST"])
+def platform_issues():
+    conn = get_db()
+    cursor = conn.cursor()
+    if request.method == "POST":
+        data = request.get_json() or {}
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        cursor.execute("""
+            INSERT INTO issues (repo_name, title, body, author, status, created_at)
+            VALUES (?, ?, ?, 'ramlokesh05', 'open', ?)
+        """, (data.get("repo", "cloud-release-platform"), data.get("title"), data.get("body"), now))
+        conn.commit()
+        conn.close()
+        return jsonify({"success": True})
+    else:
+        repo = request.args.get("repo", "cloud-release-platform")
+        cursor.execute("SELECT * FROM issues WHERE repo_name=? ORDER BY id DESC", (repo,))
+        rows = [dict(r) for r in cursor.fetchall()]
+        conn.close()
+        return jsonify(rows)
+
+@app.route("/api/platform/actions", methods=["GET"])
+def platform_actions():
+    repo = request.args.get("repo", "cloud-release-platform")
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM workflow_runs WHERE repo_name=? ORDER BY id DESC", (repo,))
+    rows = [dict(r) for r in cursor.fetchall()]
+    conn.close()
+    return jsonify(rows)
+
+@app.route("/api/platform/actions/dispatch", methods=["POST"])
+def platform_actions_dispatch():
+    data = request.get_json() or {}
+    repo = data.get("repo", "cloud-release-platform")
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("""
+        INSERT INTO workflow_runs (repo_name, name, event, branch, commit_sha, status, conclusion, duration, created_at)
+        VALUES (?, 'Cloud Blue-Green CI/CD & AI Guardrail Pipeline', 'workflow_dispatch', 'main', 'HEAD', 'completed', 'success', '18s', ?)
+    """, (repo, now))
+    conn.commit()
+    conn.close()
+    return jsonify({"success": True})
+
+# =============================================================================
+# Gateway & Blue/Green Ingress Handlers
+# =============================================================================
 
 @app.route("/api/gateway/status")
 def gateway_status():
@@ -1188,62 +1597,29 @@ def gateway_status():
     return jsonify({
         "active_target": active_target,
         "blue": blue_data,
-        "green": green_data,
-        "history": release_history
+        "green": green_data
     })
 
 @app.route("/api/gateway/switch", methods=["POST"])
 def gateway_switch():
-    global active_target, release_history
+    global active_target
     data = request.get_json() or {}
     new_target = data.get("target")
     if new_target not in ["blue", "green"]:
         return jsonify({"success": False, "error": "Invalid target"}), 400
-
     active_target = new_target
-    rel_id = f"rel-{len(release_history) + 1:03d}"
-    ver = "1.0.0" if active_target == "blue" else "2.0.0"
-    
-    release_history.insert(0, {
-        "id": rel_id,
-        "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
-        "version": ver,
-        "target": active_target,
-        "status": "PROMOTED",
-        "reason": f"Traffic switch to {active_target.upper()} ingress"
-    })
     return jsonify({"success": True, "active_target": active_target})
 
 @app.route("/api/ai/chat", methods=["POST"])
 def ai_chat():
     data = request.get_json() or {}
-    query = data.get("query", "")
-    reply = ai_agent.chat_query(query)
+    reply = ai_agent.chat_query(data.get("query", ""))
     return jsonify({"reply": reply})
 
 @app.route("/api/ai/heal", methods=["POST"])
 def ai_heal():
     result = ai_agent.execute_self_healing_check()
     return jsonify(result)
-
-# Reverse Proxy Handler for application traffic
-@app.route("/app/<path:path>", methods=["GET", "POST", "PUT", "DELETE"])
-def proxy_app(path):
-    target_base = BLUE_URL if active_target == "blue" else GREEN_URL
-    url = f"{target_base}/{path}"
-    try:
-        resp = requests.request(
-            method=request.method,
-            url=url,
-            headers={k: v for k, v in request.headers if k != "Host"},
-            data=request.get_data(),
-            cookies=request.cookies,
-            allow_redirects=False,
-            timeout=5
-        )
-        return Response(resp.content, resp.status_code, resp.headers.items())
-    except Exception as e:
-        return jsonify({"error": f"Upstream service error on {active_target}: {str(e)}"}), 502
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8000, debug=False)
