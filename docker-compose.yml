@@ -82,6 +82,7 @@ services:
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/upstream-active.conf:/etc/nginx/upstream-active.conf
     depends_on:
       blue:
         condition: service_started

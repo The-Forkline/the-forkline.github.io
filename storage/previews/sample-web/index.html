@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Web App - Live Preview</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at center, #111827 0%, #030712 100%);
+            color: #f9fafb;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .card {
+            background: rgba(31, 41, 55, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(16px);
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        h1 {
+            background: linear-gradient(135deg, #00d2ff, #00ffa3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+        p { color: #9ca3af; font-size: 15px; line-height: 1.6; }
+        .counter {
+            font-size: 48px;
+            font-weight: 800;
+            color: #00ffa3;
+            margin: 24px 0;
+            font-family: monospace;
+        }
+        button {
+            background: linear-gradient(135deg, #00ffa3, #00b074);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover { transform: scale(1.05); }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>HTML / CSS / JS Live Preview</h1>
+        <p>This project is served directly from the platform workspace with live client-side JavaScript execution.</p>
+        <div class="counter" id="val">0</div>
+        <button onclick="document.getElementById('val').innerText = ++count">Click Counter (Test JS)</button>
+    </div>
+    <script>
+        let count = 0;
+    </script>
+</body>
+</html>
