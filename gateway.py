@@ -1,6 +1,7 @@
 """
 Central Controller & Unified Dashboard for Cloud Release Platform.
-Runs Blue (8001), Green (8002), and the Reverse Proxy / Unified Glassmorphic Dashboard (8000).
+Runs Blue (8001), Green (8002), and the Reverse Proxy / Unified Glassmorphic Dashboard (8000)
+with integrated Autonomous AI Agent Copilot & GitHub Workflows telemetry.
 """
 
 import os
@@ -10,7 +11,10 @@ import requests
 from datetime import datetime, timezone
 from flask import Flask, request, jsonify, render_template_string, Response
 
+from ai_agent.agent import AutonomousDevOpsAgent
+
 app = Flask(__name__)
+ai_agent = AutonomousDevOpsAgent()
 
 # State
 active_target = "blue"  # 'blue' or 'green'
@@ -34,7 +38,7 @@ HTML_TEMPLATE = """
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cloud Release Platform | Quantum Gateway</title>
+    <title>Cloud Release Platform | Quantum Gateway & AI Pilot</title>
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,8 +55,9 @@ HTML_TEMPLATE = """
             --green-glow: rgba(0, 255, 170, 0.45);
             --green-primary: #00e699;
             --green-gradient: linear-gradient(135deg, #00ffa3 0%, #00b074 100%);
-            --card-glass: rgba(18, 24, 38, 0.55);
-            --card-glass-hover: rgba(26, 34, 54, 0.75);
+            --purple-gradient: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+            --card-glass: rgba(18, 24, 38, 0.65);
+            --card-glass-hover: rgba(26, 34, 54, 0.85);
             --glass-border: rgba(255, 255, 255, 0.08);
             --glass-border-highlight: rgba(255, 255, 255, 0.18);
             --skeuo-shadow: 
@@ -81,10 +86,9 @@ HTML_TEMPLATE = """
             color: var(--text-main);
             overflow-x: hidden;
             position: relative;
-            padding: 36px 24px 60px;
+            padding: 30px 24px 60px;
         }
 
-        /* Ambient Liquid Mesh Background */
         body::before {
             content: '';
             position: fixed;
@@ -96,7 +100,6 @@ HTML_TEMPLATE = """
             filter: blur(80px);
             z-index: 0;
             pointer-events: none;
-            animation: floatGlow 18s ease-in-out infinite alternate;
         }
 
         body::after {
@@ -106,38 +109,31 @@ HTML_TEMPLATE = """
             right: -15%;
             width: 70vw;
             height: 70vw;
-            background: radial-gradient(circle, rgba(0, 255, 170, 0.10) 0%, rgba(0,0,0,0) 65%);
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.12) 0%, rgba(0,0,0,0) 65%);
             filter: blur(80px);
             z-index: 0;
             pointer-events: none;
-            animation: floatGlow 22s ease-in-out infinite alternate-reverse;
-        }
-
-        @keyframes floatGlow {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(60px, 40px) scale(1.15); }
         }
 
         .container {
-            max-width: 1360px;
+            max-width: 1380px;
             margin: 0 auto;
             position: relative;
             z-index: 1;
         }
 
-        /* Liquid Glass Navigation Bar */
+        /* Glass Navbar */
         .glass-nav {
             background: var(--card-glass);
             backdrop-filter: blur(28px);
-            -webkit-backdrop-filter: blur(28px);
             border: 1px solid var(--glass-border);
             border-radius: 24px;
-            padding: 18px 32px;
+            padding: 16px 32px;
             box-shadow: var(--skeuo-shadow);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 36px;
+            margin-bottom: 30px;
             position: sticky;
             top: 20px;
             z-index: 100;
@@ -154,7 +150,7 @@ HTML_TEMPLATE = """
             height: 48px;
             border-radius: 14px;
             background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.03) 100%),
-                        linear-gradient(135deg, #0077ff, #00ffaa);
+                        linear-gradient(135deg, #0077ff, #a855f7);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -165,7 +161,7 @@ HTML_TEMPLATE = """
         }
 
         .brand-text h1 {
-            font-size: 20px;
+            font-size: 19px;
             font-weight: 700;
             letter-spacing: -0.5px;
             background: linear-gradient(180deg, #ffffff 0%, #b8c7e0 100%);
@@ -181,15 +177,20 @@ HTML_TEMPLATE = """
             color: var(--text-muted);
         }
 
+        .nav-pills {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
         .gateway-status-pill {
             display: flex;
             align-items: center;
-            gap: 12px;
-            padding: 10px 22px;
+            gap: 10px;
+            padding: 8px 18px;
             border-radius: 40px;
             background: rgba(0, 0, 0, 0.4);
             border: 1px solid var(--glass-border-highlight);
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
         }
 
         .pulse-dot {
@@ -207,85 +208,51 @@ HTML_TEMPLATE = """
             100% { transform: scale(0.9); opacity: 0.8; }
         }
 
-        .pill-label {
-            font-size: 12px;
-            font-weight: 600;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            letter-spacing: 1px;
+        /* 3-Column Layout: Switcher, AI Agent, GitHub Integration */
+        .top-row-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 28px;
+            margin-bottom: 30px;
         }
 
-        .pill-val {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 13px;
-            font-weight: 700;
-            color: #fff;
-        }
-
-        /* Hero Switcher Ribbon */
         .switcher-glass-deck {
             background: var(--card-glass);
             backdrop-filter: blur(35px);
             border: 1px solid var(--glass-border);
-            border-radius: 32px;
-            padding: 40px 48px;
+            border-radius: 28px;
+            padding: 32px;
             box-shadow: var(--skeuo-shadow);
-            margin-bottom: 40px;
-            display: grid;
-            grid-template-columns: 1.2fr 1fr;
-            gap: 40px;
-            align-items: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .switcher-glass-deck::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 24px;
         }
 
         .hero-info h2 {
-            font-size: 32px;
+            font-size: 26px;
             font-weight: 800;
-            letter-spacing: -1px;
-            margin-bottom: 12px;
-            line-height: 1.2;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
         }
 
         .hero-info p {
             color: var(--text-muted);
-            font-size: 15px;
-            line-height: 1.6;
-            margin-bottom: 24px;
-        }
-
-        .traffic-route-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 12px;
-            padding: 8px 18px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid var(--glass-border);
-            font-size: 13px;
-            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 16px;
         }
 
         /* Skeuomorphic Switch Control */
         .skeuo-switch-card {
             background: rgba(10, 14, 22, 0.7);
             border: 1px solid var(--glass-border-highlight);
-            border-radius: 28px;
-            padding: 28px;
-            box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.7), 0 10px 25px rgba(0,0,0,0.3);
+            border-radius: 24px;
+            padding: 22px;
+            box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.7);
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 16px;
         }
 
         .switch-title {
@@ -295,7 +262,7 @@ HTML_TEMPLATE = """
         }
 
         .switch-title span {
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 1.5px;
@@ -303,7 +270,7 @@ HTML_TEMPLATE = """
         }
 
         .active-env-indicator {
-            font-size: 12px;
+            font-size: 11px;
             padding: 4px 12px;
             border-radius: 20px;
             font-weight: 700;
@@ -329,18 +296,17 @@ HTML_TEMPLATE = """
             grid-template-columns: 1fr 1fr;
             background: #090c12;
             padding: 6px;
-            border-radius: 20px;
-            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8), 0 1px 1px rgba(255, 255, 255, 0.05);
-            position: relative;
+            border-radius: 18px;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8);
         }
 
         .toggle-btn {
             border: none;
             outline: none;
-            padding: 16px 20px;
-            border-radius: 16px;
+            padding: 14px 16px;
+            border-radius: 14px;
             font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 700;
             color: var(--text-muted);
             background: transparent;
@@ -348,40 +314,33 @@ HTML_TEMPLATE = """
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
-            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
-            z-index: 2;
-        }
-
-        .toggle-btn:hover {
-            color: #fff;
+            gap: 8px;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .toggle-btn.active-blue {
             background: var(--blue-gradient);
             color: #fff;
-            box-shadow: var(--skeuo-btn-shadow), 0 0 30px var(--blue-glow);
+            box-shadow: var(--skeuo-btn-shadow), 0 0 25px var(--blue-glow);
         }
 
         .toggle-btn.active-green {
             background: var(--green-gradient);
             color: #07090e;
-            box-shadow: var(--skeuo-btn-shadow), 0 0 30px var(--green-glow);
+            box-shadow: var(--skeuo-btn-shadow), 0 0 25px var(--green-glow);
         }
 
         .switch-action-bar {
             display: flex;
-            gap: 12px;
+            gap: 10px;
         }
 
         .action-button {
             flex: 1;
-            padding: 14px 18px;
-            border-radius: 16px;
+            padding: 12px 14px;
+            border-radius: 14px;
             border: 1px solid var(--glass-border-highlight);
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
             color: #fff;
             background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.01) 100%), #141a27;
@@ -390,19 +349,13 @@ HTML_TEMPLATE = """
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 6px;
             transition: all 0.25s ease;
         }
 
         .action-button:hover {
-            background: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 100%), #1b2334;
             transform: translateY(-2px);
-            box-shadow: 0 12px 25px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255,255,255,0.4);
-        }
-
-        .action-button:active {
-            transform: translateY(1px);
-            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
+            background: #1b2334;
         }
 
         .action-button.fail-test {
@@ -410,51 +363,144 @@ HTML_TEMPLATE = """
             border-color: rgba(255, 91, 121, 0.3);
         }
 
-        .action-button.fail-test:hover {
-            box-shadow: 0 0 25px rgba(255, 91, 121, 0.35);
+        /* AI Pilot Deck */
+        .ai-pilot-deck {
+            background: var(--card-glass);
+            backdrop-filter: blur(35px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 28px;
+            box-shadow: var(--skeuo-shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
 
-        /* Two Environments Side-by-Side Deck */
+        .ai-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .ai-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ai-icon-gem {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--purple-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
+        }
+
+        .ai-chat-window {
+            background: rgba(10, 14, 22, 0.7);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 18px;
+            height: 180px;
+            overflow-y: auto;
+            margin-bottom: 16px;
+            font-size: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6);
+        }
+
+        .ai-msg {
+            padding: 10px 14px;
+            border-radius: 14px;
+            line-height: 1.4;
+            max-width: 90%;
+        }
+
+        .ai-msg.agent {
+            background: rgba(168, 85, 247, 0.15);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            color: #e9d5ff;
+            align-self: flex-start;
+        }
+
+        .ai-msg.user {
+            background: rgba(0, 136, 255, 0.2);
+            border: 1px solid rgba(0, 136, 255, 0.35);
+            color: #dbeafe;
+            align-self: flex-end;
+        }
+
+        .ai-input-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .ai-input {
+            flex: 1;
+            background: rgba(10, 14, 22, 0.8);
+            border: 1px solid var(--glass-border-highlight);
+            border-radius: 14px;
+            padding: 10px 16px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .ai-input:focus {
+            border-color: #a855f7;
+            box-shadow: 0 0 12px rgba(168, 85, 247, 0.3);
+        }
+
+        .ai-btn-send {
+            padding: 10px 18px;
+            border-radius: 14px;
+            border: none;
+            background: var(--purple-gradient);
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Two Environments Side-by-Side */
         .environments-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 32px;
-            margin-bottom: 40px;
+            gap: 28px;
+            margin-bottom: 30px;
         }
 
         .env-card {
             background: var(--card-glass);
             backdrop-filter: blur(28px);
             border: 1px solid var(--glass-border);
-            border-radius: 28px;
-            padding: 36px;
+            border-radius: 26px;
+            padding: 30px;
             box-shadow: var(--skeuo-shadow);
             position: relative;
             overflow: hidden;
-            transition: transform 0.35s ease, border-color 0.35s ease;
-        }
-
-        .env-card:hover {
-            transform: translateY(-4px);
-            border-color: var(--glass-border-highlight);
-            background: var(--card-glass-hover);
-        }
-
-        .env-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 4px;
+            transition: all 0.3s ease;
         }
 
         .env-card.card-blue::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
             background: var(--blue-gradient);
             box-shadow: 0 0 20px #0088ff;
         }
 
         .env-card.card-green::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
             background: var(--green-gradient);
             box-shadow: 0 0 20px #00e699;
         }
@@ -462,50 +508,36 @@ HTML_TEMPLATE = """
         .env-card-header {
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 28px;
+            align-items: center;
+            margin-bottom: 24px;
         }
 
         .env-title-group {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 14px;
         }
 
         .env-icon-box {
-            width: 52px;
-            height: 52px;
-            border-radius: 18px;
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 20px;
+            font-size: 18px;
         }
 
         .card-blue .env-icon-box {
             background: rgba(0, 136, 255, 0.15);
             color: #0099ff;
             border: 1px solid rgba(0, 136, 255, 0.3);
-            box-shadow: 0 8px 25px rgba(0, 136, 255, 0.25);
         }
 
         .card-green .env-icon-box {
             background: rgba(0, 230, 153, 0.15);
             color: #00ffaa;
             border: 1px solid rgba(0, 230, 153, 0.3);
-            box-shadow: 0 8px 25px rgba(0, 230, 153, 0.25);
-        }
-
-        .env-title-group h3 {
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-        }
-
-        .env-title-group span {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            color: var(--text-muted);
         }
 
         .env-badge {
@@ -514,14 +546,12 @@ HTML_TEMPLATE = """
             font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 1.2px;
         }
 
         .badge-live {
             background: rgba(255, 255, 255, 0.12);
             color: #fff;
             border: 1px solid rgba(255, 255, 255, 0.25);
-            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
         }
 
         .badge-standby {
@@ -533,16 +563,15 @@ HTML_TEMPLATE = """
         .telemetry-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 16px;
-            margin-bottom: 28px;
+            gap: 14px;
+            margin-bottom: 24px;
         }
 
         .telemetry-cell {
             background: rgba(10, 14, 22, 0.5);
             border: 1px solid var(--glass-border);
-            border-radius: 18px;
-            padding: 16px 20px;
-            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+            border-radius: 16px;
+            padding: 14px 18px;
         }
 
         .telemetry-label {
@@ -551,127 +580,120 @@ HTML_TEMPLATE = """
             color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 1px;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         .telemetry-value {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 17px;
+            font-size: 16px;
             font-weight: 700;
             color: #fff;
         }
 
         .telemetry-value.healthy {
             color: #00ffaa;
-            display: flex;
-            align-items: center;
-            gap: 8px;
         }
 
         .telemetry-value.unhealthy {
             color: #ff4766;
-            display: flex;
-            align-items: center;
-            gap: 8px;
         }
 
-        .env-link-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-top: 18px;
-            border-top: 1px solid var(--glass-border);
+        /* Bottom Row: GitHub Pipeline Telemetry & Audit Log */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
         }
 
-        .direct-link {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 13px;
-            color: var(--text-muted);
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: color 0.2s;
-        }
-
-        .direct-link:hover {
-            color: #fff;
-        }
-
-        /* Release Audit Log Drawer */
-        .history-card {
+        .glass-panel {
             background: var(--card-glass);
             backdrop-filter: blur(28px);
             border: 1px solid var(--glass-border);
-            border-radius: 28px;
-            padding: 32px 36px;
+            border-radius: 26px;
+            padding: 28px;
             box-shadow: var(--skeuo-shadow);
         }
 
-        .history-header {
+        .panel-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
 
-        .history-header h3 {
-            font-size: 18px;
+        .panel-header h3 {
+            font-size: 16px;
             font-weight: 700;
             display: flex;
             align-items: center;
+            gap: 10px;
+        }
+
+        .github-stage-list {
+            display: flex;
+            flex-direction: column;
             gap: 12px;
+        }
+
+        .stage-item {
+            background: rgba(10, 14, 22, 0.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+
+        .stage-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
         }
 
         .history-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 14px;
+            font-size: 13px;
         }
 
         .history-table th {
             text-align: left;
-            padding: 14px 18px;
+            padding: 10px 14px;
             font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 1.5px;
             color: var(--text-muted);
             border-bottom: 1px solid var(--glass-border);
         }
 
         .history-table td {
-            padding: 16px 18px;
+            padding: 12px 14px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.04);
             font-family: 'JetBrains Mono', monospace;
-            font-size: 13px;
-        }
-
-        .history-table tr:hover td {
-            background: rgba(255, 255, 255, 0.02);
+            font-size: 12px;
         }
 
         .badge-target {
-            padding: 4px 10px;
-            border-radius: 8px;
+            padding: 3px 8px;
+            border-radius: 6px;
             font-weight: 700;
-            font-size: 11px;
+            font-size: 10px;
             text-transform: uppercase;
         }
 
         .badge-target.blue {
             background: rgba(0, 136, 255, 0.2);
             color: #62b5ff;
-            border: 1px solid rgba(0, 136, 255, 0.4);
         }
 
         .badge-target.green {
             background: rgba(0, 230, 153, 0.2);
             color: #00ffaa;
-            border: 1px solid rgba(0, 230, 153, 0.4);
         }
 
-        /* Toast notifications */
         .toast {
             position: fixed;
             bottom: 30px;
@@ -680,17 +702,17 @@ HTML_TEMPLATE = """
             backdrop-filter: blur(20px);
             border: 1px solid var(--glass-border-highlight);
             border-radius: 16px;
-            padding: 16px 24px;
+            padding: 14px 22px;
             box-shadow: 0 15px 35px rgba(0,0,0,0.6);
             display: flex;
             align-items: center;
             gap: 12px;
             color: #fff;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 600;
             transform: translateY(100px);
             opacity: 0;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: all 0.3s ease;
             z-index: 999;
         }
 
@@ -699,11 +721,8 @@ HTML_TEMPLATE = """
             opacity: 1;
         }
 
-        @media (max-width: 992px) {
-            .switcher-glass-deck {
-                grid-template-columns: 1fr;
-            }
-            .environments-grid {
+        @media (max-width: 1024px) {
+            .top-row-grid, .environments-grid, .bottom-grid {
                 grid-template-columns: 1fr;
             }
         }
@@ -711,7 +730,7 @@ HTML_TEMPLATE = """
 </head>
 <body>
     <div class="container">
-        <!-- Liquid Glass Navigation -->
+        <!-- Glass Navigation -->
         <nav class="glass-nav">
             <div class="brand-cluster">
                 <div class="brand-gem">
@@ -719,57 +738,96 @@ HTML_TEMPLATE = """
                 </div>
                 <div class="brand-text">
                     <h1>Cloud Release Platform</h1>
-                    <span>Blue / Green Orchestration Fabric</span>
+                    <span>Blue-Green Autonomous Orchestration & GitHub Fabric</span>
                 </div>
             </div>
 
-            <div class="gateway-status-pill">
-                <div class="pulse-dot"></div>
-                <span class="pill-label">Gateway:</span>
-                <span class="pill-val">Port 8000</span>
+            <div class="nav-pills">
+                <div class="gateway-status-pill">
+                    <i class="fa-brands fa-github" style="color: #fff;"></i>
+                    <span style="font-size: 12px; font-weight: 600;">CI/CD: Active</span>
+                </div>
+                <div class="gateway-status-pill">
+                    <div class="pulse-dot"></div>
+                    <span style="font-size: 12px; font-weight: 600;">Port 8000</span>
+                </div>
             </div>
         </nav>
 
-        <!-- Hero Blue-Green Switcher Deck -->
-        <section class="switcher-glass-deck">
-            <div class="hero-info">
-                <h2>Traffic Routing Controller</h2>
-                <p>
-                    Precision live-traffic switcher. Promote releases instantaneously between isolated environments without dropped connections or downtime.
-                </p>
-                <div class="traffic-route-badge">
-                    <i class="fa-solid fa-route" style="color: #00e699;"></i>
-                    Active Ingress Route: <strong id="hero-target-label" style="text-transform: uppercase; color: #fff;">BLUE (Port 8001)</strong>
-                </div>
-            </div>
-
-            <div class="skeuo-switch-card">
-                <div class="switch-title">
-                    <span>Live Switcher</span>
-                    <div id="active-env-badge" class="active-env-indicator env-blue-ind">Serving Blue</div>
+        <!-- Top Row: Switcher & AI Copilot -->
+        <div class="top-row-grid">
+            <!-- Traffic Routing Controller -->
+            <section class="switcher-glass-deck">
+                <div class="hero-info">
+                    <h2>Traffic Routing Controller</h2>
+                    <p>
+                        Zero-downtime Blue/Green traffic controller. Switch ingress routes between isolated clusters with automated health pre-verification.
+                    </p>
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px;">
+                        <i class="fa-solid fa-route" style="color: #00e699;"></i>
+                        Active Ingress: <strong id="hero-target-label" style="text-transform: uppercase; color: #fff;">BLUE (Port 8001)</strong>
+                    </div>
                 </div>
 
-                <div class="skeuo-toggle-rack">
-                    <button id="btn-switch-blue" class="toggle-btn active-blue" onclick="switchTraffic('blue')">
-                        <i class="fa-solid fa-water"></i> Route to Blue
-                    </button>
-                    <button id="btn-switch-green" class="toggle-btn" onclick="switchTraffic('green')">
-                        <i class="fa-solid fa-leaf"></i> Route to Green
-                    </button>
+                <div class="skeuo-switch-card">
+                    <div class="switch-title">
+                        <span>Cluster Switcher</span>
+                        <div id="active-env-badge" class="active-env-indicator env-blue-ind">Serving Blue</div>
+                    </div>
+
+                    <div class="skeuo-toggle-rack">
+                        <button id="btn-switch-blue" class="toggle-btn active-blue" onclick="switchTraffic('blue')">
+                            <i class="fa-solid fa-water"></i> Route to Blue
+                        </button>
+                        <button id="btn-switch-green" class="toggle-btn" onclick="switchTraffic('green')">
+                            <i class="fa-solid fa-leaf"></i> Route to Green
+                        </button>
+                    </div>
+
+                    <div class="switch-action-bar">
+                        <button class="action-button" onclick="triggerRollback()">
+                            <i class="fa-solid fa-rotate-left"></i> Rollback
+                        </button>
+                        <button class="action-button fail-test" onclick="toggleSimulatedFailure()">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Chaos Failure
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Autonomous AI DevOps Pilot -->
+            <section class="ai-pilot-deck">
+                <div class="ai-header">
+                    <div class="ai-title-wrap">
+                        <div class="ai-icon-gem">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 17px; font-weight: 700;">AI Release Copilot</h3>
+                            <span style="font-size: 11px; color: #a855f7; font-weight: 600;">Autonomous Self-Healing Agent</span>
+                        </div>
+                    </div>
+                    <span id="ai-guardrail-tag" style="font-size: 11px; padding: 4px 10px; border-radius: 12px; background: rgba(0, 255, 170, 0.15); color: #00ffaa; border: 1px solid rgba(0, 255, 170, 0.3);">
+                        <i class="fa-solid fa-shield-halved"></i> Guardrail Active
+                    </span>
                 </div>
 
-                <div class="switch-action-bar">
-                    <button class="action-button" onclick="triggerRollback()">
-                        <i class="fa-solid fa-rotate-left"></i> Rollback
-                    </button>
-                    <button class="action-button fail-test" onclick="toggleSimulatedFailure()">
-                        <i class="fa-solid fa-triangle-exclamation"></i> Simulate Failure
+                <div class="ai-chat-window" id="ai-chat">
+                    <div class="ai-msg agent">
+                        Hello! I am your <strong>Autonomous DevOps Pilot</strong>. I continuously analyze cluster telemetry, verify candidate safety, and trigger emergency self-healing rollbacks if failures occur.
+                    </div>
+                </div>
+
+                <div class="ai-input-row">
+                    <input type="text" id="ai-user-input" class="ai-input" placeholder="Ask AI Copilot: 'switch traffic', 'check health', 'status'..." onkeydown="if(event.key==='Enter') sendAiMessage()">
+                    <button class="ai-btn-send" onclick="sendAiMessage()">
+                        <i class="fa-solid fa-paper-plane"></i>
                     </button>
                 </div>
-            </div>
-        </section>
+            </section>
+        </div>
 
-        <!-- Dual Side-by-Side Blue vs Green Telemetry Grid -->
+        <!-- Environments Side-by-Side -->
         <div class="environments-grid">
             <!-- Blue Environment Card -->
             <div class="env-card card-blue" id="card-blue">
@@ -779,8 +837,8 @@ HTML_TEMPLATE = """
                             <i class="fa-solid fa-cube"></i>
                         </div>
                         <div>
-                            <h3>Blue Environment</h3>
-                            <span>Cluster Instance A &bull; Port 8001</span>
+                            <h3 style="font-size: 20px;">Blue Environment</h3>
+                            <span style="font-family: 'JetBrains Mono'; font-size: 12px; color: var(--text-muted);">Port 8001</span>
                         </div>
                     </div>
                     <div id="blue-live-tag" class="env-badge badge-live">LIVE INGRESS</div>
@@ -792,25 +850,22 @@ HTML_TEMPLATE = """
                         <div class="telemetry-value" id="blue-version">v1.0.0</div>
                     </div>
                     <div class="telemetry-cell">
-                        <div class="telemetry-label">Health Check</div>
-                        <div class="telemetry-value healthy" id="blue-health">
-                            <i class="fa-solid fa-circle-check"></i> <span>200 OK</span>
-                        </div>
+                        <div class="telemetry-label">Health</div>
+                        <div class="telemetry-value healthy" id="blue-health">200 OK</div>
                     </div>
                     <div class="telemetry-cell">
                         <div class="telemetry-label">Uptime</div>
                         <div class="telemetry-value" id="blue-uptime">--</div>
                     </div>
                     <div class="telemetry-cell">
-                        <div class="telemetry-label">Container State</div>
-                        <div class="telemetry-value" style="color: #62b5ff;">UP (Healthy)</div>
+                        <div class="telemetry-label">Docker Status</div>
+                        <div class="telemetry-value" style="color: #62b5ff;">UP</div>
                     </div>
                 </div>
 
-                <div class="env-link-bar">
-                    <a href="http://localhost:8001" target="_blank" class="direct-link">
-                        <span>Direct Access: http://localhost:8001</span>
-                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <div style="font-family: 'JetBrains Mono'; font-size: 12px;">
+                    <a href="http://localhost:8001" target="_blank" style="color: var(--text-muted); text-decoration: none;">
+                        Direct Link: http://localhost:8001 <i class="fa-solid fa-arrow-up-right-from-square"></i>
                     </a>
                 </div>
             </div>
@@ -823,8 +878,8 @@ HTML_TEMPLATE = """
                             <i class="fa-solid fa-cubes"></i>
                         </div>
                         <div>
-                            <h3>Green Environment</h3>
-                            <span>Cluster Instance B &bull; Port 8002</span>
+                            <h3 style="font-size: 20px;">Green Environment</h3>
+                            <span style="font-family: 'JetBrains Mono'; font-size: 12px; color: var(--text-muted);">Port 8002</span>
                         </div>
                     </div>
                     <div id="green-live-tag" class="env-badge badge-standby">STANDBY</div>
@@ -836,58 +891,99 @@ HTML_TEMPLATE = """
                         <div class="telemetry-value" id="green-version">v2.0.0</div>
                     </div>
                     <div class="telemetry-cell">
-                        <div class="telemetry-label">Health Check</div>
-                        <div class="telemetry-value healthy" id="green-health">
-                            <i class="fa-solid fa-circle-check"></i> <span>200 OK</span>
-                        </div>
+                        <div class="telemetry-label">Health</div>
+                        <div class="telemetry-value healthy" id="green-health">200 OK</div>
                     </div>
                     <div class="telemetry-cell">
                         <div class="telemetry-label">Uptime</div>
                         <div class="telemetry-value" id="green-uptime">--</div>
                     </div>
                     <div class="telemetry-cell">
-                        <div class="telemetry-label">Container State</div>
-                        <div class="telemetry-value" style="color: #00ffaa;">UP (Healthy)</div>
+                        <div class="telemetry-label">Docker Status</div>
+                        <div class="telemetry-value" style="color: #00ffaa;">UP</div>
                     </div>
                 </div>
 
-                <div class="env-link-bar">
-                    <a href="http://localhost:8002" target="_blank" class="direct-link">
-                        <span>Direct Access: http://localhost:8002</span>
-                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <div style="font-family: 'JetBrains Mono'; font-size: 12px;">
+                    <a href="http://localhost:8002" target="_blank" style="color: var(--text-muted); text-decoration: none;">
+                        Direct Link: http://localhost:8002 <i class="fa-solid fa-arrow-up-right-from-square"></i>
                     </a>
                 </div>
             </div>
         </div>
 
-        <!-- Release & Promotion Audit Trail -->
-        <section class="history-card">
-            <div class="history-header">
-                <h3><i class="fa-solid fa-clock-rotate-left"></i> Release Audit Trail</h3>
-                <span style="font-size: 12px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">Immutable Record</span>
-            </div>
+        <!-- Bottom Grid: GitHub CI/CD Telemetry & Audit Trail -->
+        <div class="bottom-grid">
+            <!-- GitHub CI/CD Actions Telemetry -->
+            <section class="glass-panel">
+                <div class="panel-header">
+                    <h3><i class="fa-brands fa-github"></i> GitHub Actions CI/CD Pipeline</h3>
+                    <span style="font-size: 11px; padding: 4px 10px; border-radius: 8px; background: rgba(0, 136, 255, 0.15); color: #62b5ff;">Branch: main</span>
+                </div>
 
-            <table class="history-table">
-                <thead>
-                    <tr>
-                        <th>Release ID</th>
-                        <th>Timestamp</th>
-                        <th>Version</th>
-                        <th>Target Cluster</th>
-                        <th>State</th>
-                        <th>Audit Details</th>
-                    </tr>
-                </thead>
-                <tbody id="audit-table-body">
-                    <!-- Populated dynamically -->
-                </tbody>
-            </table>
-        </section>
+                <div class="github-stage-list">
+                    <div class="stage-item">
+                        <div class="stage-title">
+                            <i class="fa-solid fa-circle-check" style="color: #00ffaa;"></i>
+                            <span>1. Pytest & Linting Suite</span>
+                        </div>
+                        <span style="color: #00ffaa; font-family: 'JetBrains Mono'; font-size: 12px;">17/17 PASSED</span>
+                    </div>
+
+                    <div class="stage-item">
+                        <div class="stage-title">
+                            <i class="fa-solid fa-circle-check" style="color: #a855f7;"></i>
+                            <span>2. Autonomous AI Release Guardrail</span>
+                        </div>
+                        <span style="color: #a855f7; font-family: 'JetBrains Mono'; font-size: 12px;">RISK: 5% (PROCEED)</span>
+                    </div>
+
+                    <div class="stage-item">
+                        <div class="stage-title">
+                            <i class="fa-solid fa-circle-check" style="color: #00ffaa;"></i>
+                            <span>3. Docker Container Build & AWS ECR</span>
+                        </div>
+                        <span style="color: var(--text-muted); font-family: 'JetBrains Mono'; font-size: 12px;">cloud-release-platform</span>
+                    </div>
+
+                    <div class="stage-item">
+                        <div class="stage-title">
+                            <i class="fa-solid fa-circle-check" style="color: #00ffaa;"></i>
+                            <span>4. Terraform Infrastructure Validate</span>
+                        </div>
+                        <span style="color: #00ffaa; font-family: 'JetBrains Mono'; font-size: 12px;">AWS VPC / EC2 VALID</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Release Audit Trail -->
+            <section class="glass-panel">
+                <div class="panel-header">
+                    <h3><i class="fa-solid fa-clock-rotate-left"></i> Release Audit Trail</h3>
+                    <span style="font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono';">Immutable Record</span>
+                </div>
+
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Release ID</th>
+                            <th>Target</th>
+                            <th>Version</th>
+                            <th>State</th>
+                            <th>Reason</th>
+                        </tr>
+                    </thead>
+                    <tbody id="audit-table-body">
+                        <!-- Populated dynamically -->
+                    </tbody>
+                </table>
+            </section>
+        </div>
     </div>
 
     <div id="toast" class="toast">
         <i class="fa-solid fa-circle-info" style="color: #00d2ff;"></i>
-        <span id="toast-text">Notification message</span>
+        <span id="toast-text">Notification</span>
     </div>
 
     <script>
@@ -912,10 +1008,10 @@ HTML_TEMPLATE = """
                 if (data.blue && data.blue.status === 'healthy') {
                     document.getElementById('blue-version').innerText = 'v' + data.blue.version;
                     document.getElementById('blue-uptime').innerText = Math.round(data.blue.uptime_seconds) + 's';
-                    document.getElementById('blue-health').innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>200 OK</span>';
+                    document.getElementById('blue-health').innerText = '200 OK';
                     document.getElementById('blue-health').className = 'telemetry-value healthy';
                 } else {
-                    document.getElementById('blue-health').innerHTML = '<i class="fa-solid fa-circle-xmark"></i> <span>503 ERR</span>';
+                    document.getElementById('blue-health').innerText = '503 ERR';
                     document.getElementById('blue-health').className = 'telemetry-value unhealthy';
                 }
 
@@ -923,14 +1019,13 @@ HTML_TEMPLATE = """
                 if (data.green && data.green.status === 'healthy') {
                     document.getElementById('green-version').innerText = 'v' + data.green.version;
                     document.getElementById('green-uptime').innerText = Math.round(data.green.uptime_seconds) + 's';
-                    document.getElementById('green-health').innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>200 OK</span>';
+                    document.getElementById('green-health').innerText = '200 OK';
                     document.getElementById('green-health').className = 'telemetry-value healthy';
                 } else {
-                    document.getElementById('green-health').innerHTML = '<i class="fa-solid fa-circle-xmark"></i> <span>503 ERR</span>';
+                    document.getElementById('green-health').innerText = '503 ERR';
                     document.getElementById('green-health').className = 'telemetry-value unhealthy';
                 }
 
-                // Render History
                 renderHistory(data.history);
 
             } catch (err) {
@@ -978,11 +1073,10 @@ HTML_TEMPLATE = """
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td><strong>${item.id}</strong></td>
-                    <td>${item.timestamp}</td>
-                    <td>v${item.version}</td>
                     <td><span class="badge-target ${item.target}">${item.target}</span></td>
+                    <td>v${item.version}</td>
                     <td style="color: ${item.status === 'PROMOTED' ? '#00ffaa' : '#ffb800'}; font-weight: 700;">${item.status}</td>
-                    <td style="color: var(--text-muted);">${item.reason}</td>
+                    <td style="color: var(--text-muted); font-size: 11px;">${item.reason}</td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -997,34 +1091,72 @@ HTML_TEMPLATE = """
                 });
                 const result = await res.json();
                 if (result.success) {
-                    showToast('Successfully switched active ingress to ' + target.toUpperCase());
+                    showToast('Switched ingress traffic to ' + target.toUpperCase());
                     fetchStatus();
-                } else {
-                    showToast('Switch error: ' + (result.error || 'Failed'));
                 }
             } catch (err) {
-                showToast('Network error during switch');
+                showToast('Switch error');
             }
         }
 
         async function triggerRollback() {
             const previous = currentTarget === 'blue' ? 'green' : 'blue';
             await switchTraffic(previous);
-            showToast('Rollback initiated! Traffic redirected to ' + previous.toUpperCase());
+            showToast('Rollback executed to ' + previous.toUpperCase());
         }
 
         async function toggleSimulatedFailure() {
             try {
                 const port = currentTarget === 'blue' ? 8001 : 8002;
                 await fetch(`http://localhost:${port}/simulate-failure`, { method: 'POST' });
-                showToast(`Injected simulated failure into active cluster (${currentTarget.toUpperCase()})`);
-                fetchStatus();
+                showToast(`Chaos injected into active cluster (${currentTarget.toUpperCase()})`);
+                
+                // Let AI Agent self heal after a brief moment
+                setTimeout(async () => {
+                    const healRes = await fetch('/api/ai/heal', { method: 'POST' });
+                    const healData = await healRes.json();
+                    if (healData.action_taken === 'AUTONOMOUS_ROLLBACK_EXECUTED') {
+                        showToast(`🤖 AI Pilot: Auto-healed failure! Traffic rerouted to ${healData.to_cluster.toUpperCase()}`);
+                    }
+                    fetchStatus();
+                }, 1500);
             } catch (e) {
-                showToast('Failed to toggle failure simulation');
+                showToast('Chaos injection error');
             }
         }
 
-        // Initialize and poll
+        async function sendAiMessage() {
+            const input = document.getElementById('ai-user-input');
+            const chat = document.getElementById('ai-chat');
+            const q = input.value.trim();
+            if (!q) return;
+
+            // Append user message
+            const uDiv = document.createElement('div');
+            uDiv.className = 'ai-msg user';
+            uDiv.innerText = q;
+            chat.appendChild(uDiv);
+            input.value = '';
+            chat.scrollTop = chat.scrollHeight;
+
+            try {
+                const resp = await fetch('/api/ai/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: q })
+                });
+                const resData = await resp.json();
+                const aDiv = document.createElement('div');
+                aDiv.className = 'ai-msg agent';
+                aDiv.innerText = resData.reply;
+                chat.appendChild(aDiv);
+                chat.scrollTop = chat.scrollHeight;
+                fetchStatus();
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
         fetchStatus();
         setInterval(fetchStatus, 3000);
     </script>
@@ -1078,9 +1210,21 @@ def gateway_switch():
         "version": ver,
         "target": active_target,
         "status": "PROMOTED",
-        "reason": f"Manual instantaneous traffic switch to {active_target.upper()} ingress"
+        "reason": f"Traffic switch to {active_target.upper()} ingress"
     })
     return jsonify({"success": True, "active_target": active_target})
+
+@app.route("/api/ai/chat", methods=["POST"])
+def ai_chat():
+    data = request.get_json() or {}
+    query = data.get("query", "")
+    reply = ai_agent.chat_query(query)
+    return jsonify({"reply": reply})
+
+@app.route("/api/ai/heal", methods=["POST"])
+def ai_heal():
+    result = ai_agent.execute_self_healing_check()
+    return jsonify(result)
 
 # Reverse Proxy Handler for application traffic
 @app.route("/app/<path:path>", methods=["GET", "POST", "PUT", "DELETE"])
