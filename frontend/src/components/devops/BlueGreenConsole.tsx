@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   ArrowRightLeft,
   AlertTriangle,
-  Sparkles,
+  Bot,
   CheckCircle2
 } from 'lucide-react';
 
@@ -67,7 +67,7 @@ export const BlueGreenConsole: React.FC<BlueGreenConsoleProps> = ({ repoName = '
       await fetch(`http://127.0.0.1:${port}/simulate-failure`, { method: 'POST', mode: 'no-cors' });
       showToast(`Chaos: Injected failure into ${cluster.toUpperCase()} slot`);
       setTimeout(fetchStatus, 1000);
-    } catch (e) {
+    } catch {
       showToast(`Failure signal sent to ${cluster.toUpperCase()}`);
     }
   };
@@ -78,7 +78,7 @@ export const BlueGreenConsole: React.FC<BlueGreenConsoleProps> = ({ repoName = '
       await fetch(`http://127.0.0.1:${port}/simulate-recovery`, { method: 'POST', mode: 'no-cors' });
       showToast(`Recovery: Restored health on ${cluster.toUpperCase()} slot`);
       setTimeout(fetchStatus, 1000);
-    } catch (e) {
+    } catch {
       showToast(`Recovery signal sent to ${cluster.toUpperCase()}`);
     }
   };
@@ -98,43 +98,41 @@ export const BlueGreenConsole: React.FC<BlueGreenConsoleProps> = ({ repoName = '
   const isBlue = activeTarget === 'blue';
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto text-white">
-      {/* Liquid Glass Toast Alert */}
+    <div className="space-y-6 max-w-7xl mx-auto">
       {toastMessage && (
-        <div className="fixed top-20 right-8 z-50 px-5 py-3 rounded-2xl liquid-glass border-[#00ff66] text-[#00ff66] text-xs font-mono shadow-2xl animate-in fade-in">
+        <div className="fixed top-20 right-8 z-50 px-5 py-3 rounded-lg bw-panel bw-border-strong bw-text text-xs font-mono">
           {toastMessage}
         </div>
       )}
 
-      {/* Main Liquid Glass Ingress Routing Control Banner */}
-      <div className="p-8 rounded-3xl liquid-glass flex flex-col md:flex-row md:items-center justify-between gap-6">
+      {/* Main Banner */}
+      <div className="p-7 rounded-xl bw-panel flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
-          <div className="flex items-center gap-3">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#00ff66] shadow-[0_0_10px_#00ff66]" />
-            <span className="text-xs uppercase tracking-widest text-[#00ff66] font-bold font-mono">
+          <div className="flex items-center gap-2.5">
+            <span className="w-2 h-2 rounded-full bw-dot" />
+            <span className="text-xs uppercase tracking-widest bw-text-secondary font-bold font-mono">
               ACTIVE PRODUCTION INGRESS
             </span>
           </div>
 
           <div className="flex flex-wrap items-baseline gap-4">
-            <h2 className="text-3xl md:text-4xl font-black text-white uppercase tracking-tight">
-              SLOT: <span className="text-[#00ff66]">{activeTarget}</span>
+            <h2 className="text-3xl font-black bw-text uppercase tracking-tight">
+              SLOT: {activeTarget}
             </h2>
-            <span className="text-sm text-emerald-200/70 font-mono">
-              Port: <span className="text-white font-bold">{isBlue ? ':8001' : ':8002'}</span> via Nginx Ingress <span className="text-[#00ff66] font-bold">:80</span>
+            <span className="text-sm bw-text-secondary font-mono">
+              Port: <span className="bw-text font-bold">{isBlue ? ':8001' : ':8002'}</span> via Nginx Ingress :80
             </span>
           </div>
-          <p className="text-xs text-emerald-100/70 font-sans">
-            Zero-downtime atomic upstream switch. Traffic is routed instantly without dropping socket connections.
+          <p className="text-xs bw-text-secondary font-sans">
+            Zero-downtime atomic upstream switch without dropping active socket connections.
           </p>
         </div>
 
-        {/* Liquid Glass Action Buttons */}
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <button
             disabled={isSwitching}
             onClick={handleSwitchTraffic}
-            className="px-6 py-3.5 rounded-2xl text-sm font-extrabold liquid-btn-green flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            className="px-5 py-3 rounded-lg text-xs font-bold bw-btn-primary flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             <ArrowRightLeft className="w-4 h-4" />
             {isSwitching ? 'Executing Cutover...' : `Switch to ${isBlue ? 'GREEN' : 'BLUE'}`}
@@ -142,133 +140,113 @@ export const BlueGreenConsole: React.FC<BlueGreenConsoleProps> = ({ repoName = '
 
           <button
             onClick={handleAiSelfHealing}
-            className="px-5 py-3.5 rounded-2xl text-xs font-bold liquid-btn-glass flex items-center gap-2 cursor-pointer"
+            className="px-4 py-3 rounded-lg text-xs font-semibold bw-btn-secondary flex items-center gap-2 cursor-pointer"
           >
-            <Sparkles className="w-4 h-4 text-[#00ff66]" />
+            <Bot className="w-4 h-4" />
             AI Self-Healing
           </button>
         </div>
       </div>
 
-      {/* Blue vs Green Cluster Liquid Glass Cards */}
+      {/* Blue vs Green Cluster Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Blue Slot Card */}
-        <div
-          className={`p-6 rounded-3xl liquid-glass transition-all ${
-            isBlue ? 'border-[#00ff66]/70 shadow-[0_0_40px_rgba(0,255,102,0.16)]' : 'opacity-85'
-          }`}
-        >
-          <div className="flex items-center justify-between pb-4 border-b border-[#00ff66]/15 mb-4">
+        <div className={`p-6 rounded-xl bw-panel ${isBlue ? 'bw-border-strong' : 'opacity-80'}`}>
+          <div className="flex items-center justify-between pb-4 border-b bw-border mb-4">
             <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black ${isBlue ? 'liquid-btn-green' : 'liquid-glass-subtle text-emerald-300'}`}>
+              <div className={`w-10 h-10 rounded-lg flex items-center justify-center font-black ${isBlue ? 'bw-badge-solid' : 'bw-badge'}`}>
                 B
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white">Blue Cluster</h3>
-                <span className="text-xs text-emerald-200/60 font-mono">127.0.0.1:8001</span>
+                <h3 className="text-lg font-bold bw-text">Blue Cluster</h3>
+                <span className="text-xs bw-text-muted font-mono">127.0.0.1:8001</span>
               </div>
             </div>
 
-            {isBlue ? (
-              <span className="text-xs px-3 py-1 rounded-full liquid-badge-green font-bold font-mono">
-                ACTIVE INGRESS
-              </span>
-            ) : (
-              <span className="text-xs px-3 py-1 rounded-full liquid-glass-subtle text-emerald-200/60 font-mono">
-                STANDBY / IDLE
-              </span>
-            )}
+            <span className={`text-xs px-2.5 py-1 rounded-md font-bold font-mono ${isBlue ? 'bw-badge-solid' : 'bw-badge'}`}>
+              {isBlue ? 'ACTIVE' : 'STANDBY'}
+            </span>
           </div>
 
-          <div className="space-y-3 text-xs font-mono mb-6">
-            <div className="flex justify-between py-1.5 border-b border-[#00ff66]/10">
-              <span className="text-emerald-200/60">Service:</span>
-              <span className="text-white font-bold">Flask Microservice</span>
+          <div className="bw-divider-y text-xs font-mono mb-6">
+            <div className="flex justify-between py-2">
+              <span className="bw-text-muted">Service:</span>
+              <span className="bw-text font-bold">Flask Microservice</span>
             </div>
-            <div className="flex justify-between py-1.5 border-b border-[#00ff66]/10">
-              <span className="text-emerald-200/60">Synthetic Prober:</span>
-              <span className="text-[#00ff66] font-bold">200 OK (Nagios Checked)</span>
+            <div className="flex justify-between py-2">
+              <span className="bw-text-muted">Synthetic Prober:</span>
+              <span className="bw-text font-bold">200 OK (Nagios Checked)</span>
             </div>
-            <div className="flex justify-between py-1.5 border-b border-[#00ff66]/10">
-              <span className="text-emerald-200/60">Canary Weight:</span>
-              <span className="text-white font-bold">{isBlue ? '100%' : '0%'}</span>
+            <div className="flex justify-between py-2">
+              <span className="bw-text-muted">Canary Weight:</span>
+              <span className="bw-text font-bold">{isBlue ? '100%' : '0%'}</span>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
             <button
               onClick={() => handleSimulateFailure('blue')}
-              className="flex-1 py-2.5 rounded-xl text-xs font-bold liquid-btn-glass flex items-center justify-center gap-1.5 cursor-pointer"
+              className="flex-1 py-2.5 rounded-lg text-xs font-semibold bw-btn-secondary flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <AlertTriangle className="w-3.5 h-3.5 text-[#bef264]" />
+              <AlertTriangle className="w-3.5 h-3.5" />
               Inject Failure
             </button>
             <button
               onClick={() => handleSimulateRecovery('blue')}
-              className="flex-1 py-2.5 rounded-xl text-xs font-bold liquid-btn-glass flex items-center justify-center gap-1.5 cursor-pointer"
+              className="flex-1 py-2.5 rounded-lg text-xs font-semibold bw-btn-secondary flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#00ff66]" />
+              <CheckCircle2 className="w-3.5 h-3.5" />
               Restore Health
             </button>
           </div>
         </div>
 
         {/* Green Slot Card */}
-        <div
-          className={`p-6 rounded-3xl liquid-glass transition-all ${
-            !isBlue ? 'border-[#00ff66]/70 shadow-[0_0_40px_rgba(0,255,102,0.16)]' : 'opacity-85'
-          }`}
-        >
-          <div className="flex items-center justify-between pb-4 border-b border-[#00ff66]/15 mb-4">
+        <div className={`p-6 rounded-xl bw-panel ${!isBlue ? 'bw-border-strong' : 'opacity-80'}`}>
+          <div className="flex items-center justify-between pb-4 border-b bw-border mb-4">
             <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black ${!isBlue ? 'liquid-btn-green' : 'liquid-glass-subtle text-emerald-300'}`}>
+              <div className={`w-10 h-10 rounded-lg flex items-center justify-center font-black ${!isBlue ? 'bw-badge-solid' : 'bw-badge'}`}>
                 G
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white">Green Cluster</h3>
-                <span className="text-xs text-emerald-200/60 font-mono">127.0.0.1:8002</span>
+                <h3 className="text-lg font-bold bw-text">Green Cluster</h3>
+                <span className="text-xs bw-text-muted font-mono">127.0.0.1:8002</span>
               </div>
             </div>
 
-            {!isBlue ? (
-              <span className="text-xs px-3 py-1 rounded-full liquid-badge-green font-bold font-mono">
-                ACTIVE INGRESS
-              </span>
-            ) : (
-              <span className="text-xs px-3 py-1 rounded-full liquid-glass-subtle text-emerald-200/60 font-mono">
-                STANDBY / IDLE
-              </span>
-            )}
+            <span className={`text-xs px-2.5 py-1 rounded-md font-bold font-mono ${!isBlue ? 'bw-badge-solid' : 'bw-badge'}`}>
+              {!isBlue ? 'ACTIVE' : 'STANDBY'}
+            </span>
           </div>
 
-          <div className="space-y-3 text-xs font-mono mb-6">
-            <div className="flex justify-between py-1.5 border-b border-[#00ff66]/10">
-              <span className="text-emerald-200/60">Service:</span>
-              <span className="text-white font-bold">Flask Microservice</span>
+          <div className="bw-divider-y text-xs font-mono mb-6">
+            <div className="flex justify-between py-2">
+              <span className="bw-text-muted">Service:</span>
+              <span className="bw-text font-bold">Flask Microservice</span>
             </div>
-            <div className="flex justify-between py-1.5 border-b border-[#00ff66]/10">
-              <span className="text-emerald-200/60">Synthetic Prober:</span>
-              <span className="text-[#00ff66] font-bold">200 OK (Nagios Checked)</span>
+            <div className="flex justify-between py-2">
+              <span className="bw-text-muted">Synthetic Prober:</span>
+              <span className="bw-text font-bold">200 OK (Nagios Checked)</span>
             </div>
-            <div className="flex justify-between py-1.5 border-b border-[#00ff66]/10">
-              <span className="text-emerald-200/60">Canary Weight:</span>
-              <span className="text-white font-bold">{!isBlue ? '100%' : '0%'}</span>
+            <div className="flex justify-between py-2">
+              <span className="bw-text-muted">Canary Weight:</span>
+              <span className="bw-text font-bold">{!isBlue ? '100%' : '0%'}</span>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
             <button
               onClick={() => handleSimulateFailure('green')}
-              className="flex-1 py-2.5 rounded-xl text-xs font-bold liquid-btn-glass flex items-center justify-center gap-1.5 cursor-pointer"
+              className="flex-1 py-2.5 rounded-lg text-xs font-semibold bw-btn-secondary flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <AlertTriangle className="w-3.5 h-3.5 text-[#bef264]" />
+              <AlertTriangle className="w-3.5 h-3.5" />
               Inject Failure
             </button>
             <button
               onClick={() => handleSimulateRecovery('green')}
-              className="flex-1 py-2.5 rounded-xl text-xs font-bold liquid-btn-glass flex items-center justify-center gap-1.5 cursor-pointer"
+              className="flex-1 py-2.5 rounded-lg text-xs font-semibold bw-btn-secondary flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#00ff66]" />
+              <CheckCircle2 className="w-3.5 h-3.5" />
               Restore Health
             </button>
           </div>

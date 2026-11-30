@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { api, Project } from '../services/api';
-import { X, FolderPlus, Sparkles } from 'lucide-react';
+import { X, FolderPlus } from 'lucide-react';
 
 interface CreateProjectModalProps {
   isOpen: boolean;
@@ -51,18 +51,18 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xl p-4 font-sans">
-      <div className="w-full max-w-lg rounded-3xl liquid-glass overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-        <div className="px-6 py-4 border-b border-[#00ff66]/15 flex items-center justify-between bg-white/[0.03]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bw-overlay p-4 font-sans">
+      <div className="w-full max-w-lg rounded-2xl bw-panel overflow-hidden">
+        <div className="px-6 py-4 border-b bw-border flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl liquid-badge-green flex items-center justify-center">
-              <FolderPlus className="w-4 h-4 text-[#00ff66]" />
+            <div className="w-8 h-8 rounded-lg bw-badge flex items-center justify-center">
+              <FolderPlus className="w-4 h-4 bw-text" />
             </div>
-            <h2 className="text-sm font-bold text-white uppercase tracking-wider">New Repository Workspace</h2>
+            <h2 className="text-sm font-bold bw-text uppercase tracking-wider">New Repository Workspace</h2>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl liquid-btn-glass text-emerald-100/70 hover:text-[#00ff66] cursor-pointer"
+            className="p-1.5 rounded-lg bw-btn-secondary cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -70,13 +70,13 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
-            <div className="p-3 rounded-xl bg-[#00ff66]/10 border border-[#00ff66]/50 text-[#bef264] text-xs font-mono">
+            <div className="p-3 rounded-lg bw-subtle bw-text text-xs font-mono">
               {error}
             </div>
           )}
 
           <div>
-            <label className="block text-[11px] uppercase font-bold tracking-wider text-emerald-200/80 mb-1.5 font-mono">
+            <label className="block text-[11px] uppercase font-bold tracking-wider bw-text-secondary mb-1.5 font-mono">
               Project Name
             </label>
             <input
@@ -85,12 +85,12 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               value={name}
               onChange={(e) => handleNameChange(e.target.value)}
               placeholder="Cloud Release Matrix"
-              className="w-full px-4 py-2.5 rounded-xl liquid-input text-white text-sm"
+              className="w-full px-4 py-2.5 rounded-lg bw-input text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase font-bold tracking-wider text-emerald-200/80 mb-1.5 font-mono">
+            <label className="block text-[11px] uppercase font-bold tracking-wider bw-text-secondary mb-1.5 font-mono">
               Slug & Repository
             </label>
             <input
@@ -99,12 +99,12 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
               placeholder="cloud-release-matrix"
-              className="w-full px-4 py-2.5 rounded-xl liquid-input text-[#00ff66] text-sm font-mono"
+              className="w-full px-4 py-2.5 rounded-lg bw-input text-sm font-mono"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase font-bold tracking-wider text-emerald-200/80 mb-1.5 font-mono">
+            <label className="block text-[11px] uppercase font-bold tracking-wider bw-text-secondary mb-1.5 font-mono">
               Description
             </label>
             <input
@@ -112,13 +112,13 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Production deployment pipeline & IaC stack"
-              className="w-full px-4 py-2.5 rounded-xl liquid-input text-white text-sm"
+              className="w-full px-4 py-2.5 rounded-lg bw-input text-sm"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-[11px] uppercase font-bold tracking-wider text-emerald-200/80 mb-1.5 font-mono">
+              <label className="block text-[11px] uppercase font-bold tracking-wider bw-text-secondary mb-1.5 font-mono">
                 Runtime
               </label>
               <select
@@ -131,7 +131,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   if (rt === 'python') setEntryPoint('app.py');
                   if (rt === 'java') setEntryPoint('Application.java');
                 }}
-                className="w-full px-4 py-2.5 rounded-xl liquid-input text-white text-sm bg-black/80"
+                className="w-full px-4 py-2.5 rounded-lg bw-input text-sm"
               >
                 <option value="static">Static Web (HTML/JS)</option>
                 <option value="node">Node / Vite / Express</option>
@@ -142,7 +142,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] uppercase font-bold tracking-wider text-emerald-200/80 mb-1.5 font-mono">
+              <label className="block text-[11px] uppercase font-bold tracking-wider bw-text-secondary mb-1.5 font-mono">
                 Entrypoint
               </label>
               <input
@@ -150,26 +150,25 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                 value={entryPoint}
                 onChange={(e) => setEntryPoint(e.target.value)}
                 placeholder="index.html"
-                className="w-full px-4 py-2.5 rounded-xl liquid-input text-emerald-100 text-sm font-mono"
+                className="w-full px-4 py-2.5 rounded-lg bw-input text-sm font-mono"
               />
             </div>
           </div>
 
-          <div className="pt-4 flex items-center justify-end gap-3 border-t border-[#00ff66]/15">
+          <div className="pt-4 flex items-center justify-end gap-3 border-t bw-border">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl liquid-btn-glass text-xs font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-lg bw-btn-secondary text-xs font-semibold cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2.5 rounded-xl liquid-btn-green text-xs font-extrabold flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="px-5 py-2 rounded-lg bw-btn-primary text-xs font-bold cursor-pointer disabled:opacity-50"
             >
-              <Sparkles className="w-3.5 h-3.5" />
-              {isSubmitting ? 'Provisioning...' : 'Initialize Workspace'}
+              {isSubmitting ? 'Creating...' : 'Create Workspace'}
             </button>
           </div>
         </form>

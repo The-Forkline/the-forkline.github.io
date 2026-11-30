@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import LiquidBackdrop from '../components/ui/LiquidBackdrop';
-import { User, Mail, Lock, Sparkles } from 'lucide-react';
+import { ThemeToggleButton } from '../context/ThemeContext';
+import { User, Mail, Lock, ArrowRight } from 'lucide-react';
 
 interface SignupProps {
   onSwitchToLogin: () => void;
@@ -30,61 +30,63 @@ export const Signup: React.FC<SignupProps> = ({ onSwitchToLogin }) => {
   };
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center p-4 relative font-sans overflow-hidden">
-      <LiquidBackdrop />
+    <div className="min-h-screen bw-page flex items-center justify-center p-4 relative font-sans">
+      <div className="fixed top-5 right-5 z-20">
+        <ThemeToggleButton />
+      </div>
 
-      <div className="w-full max-w-md p-8 rounded-3xl liquid-glass space-y-5 relative z-10">
+      <div className="w-full max-w-md p-8 rounded-2xl bw-panel space-y-5">
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl liquid-btn-green font-black text-base mx-auto flex items-center justify-center">
+          <div className="w-11 h-11 rounded-xl bw-btn-primary font-black text-sm mx-auto flex items-center justify-center">
             F/
           </div>
-          <h1 className="text-2xl font-black text-white tracking-tight">Register</h1>
-          <p className="text-xs text-emerald-200/70 font-mono">Create Forkline Developer Account</p>
+          <h1 className="text-2xl font-black bw-text tracking-tight">Register</h1>
+          <p className="text-xs bw-text-muted font-mono">Create Forkline Account</p>
         </div>
 
         {error && (
-          <div className="p-3 rounded-xl bg-[#00ff66]/10 border border-[#00ff66]/50 text-[#bef264] text-xs text-center font-mono">
+          <div className="p-3 rounded-lg bw-subtle bw-text text-xs text-center font-mono">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
-            <label className="block text-[11px] uppercase font-bold tracking-wider text-emerald-200/80 mb-1.5 font-mono">
+            <label className="block text-[11px] uppercase font-bold tracking-wider bw-text-secondary mb-1.5 font-mono">
               Username
             </label>
             <div className="relative">
-              <User className="w-4 h-4 text-[#00ff66]/70 absolute left-3.5 top-3" />
+              <User className="w-4 h-4 bw-text-muted absolute left-3.5 top-3" />
               <input
                 type="text"
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="developer"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl liquid-input text-white text-sm font-mono"
+                className="w-full pl-10 pr-4 py-2.5 rounded-lg bw-input text-sm font-mono"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase font-bold tracking-wider text-emerald-200/80 mb-1.5 font-mono">
+            <label className="block text-[11px] uppercase font-bold tracking-wider bw-text-secondary mb-1.5 font-mono">
               Email
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-[#00ff66]/70 absolute left-3.5 top-3" />
+              <Mail className="w-4 h-4 bw-text-muted absolute left-3.5 top-3" />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="dev@domain.com"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl liquid-input text-white text-sm font-mono"
+                className="w-full pl-10 pr-4 py-2.5 rounded-lg bw-input text-sm font-mono"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase font-bold tracking-wider text-emerald-200/80 mb-1.5 font-mono">
+            <label className="block text-[11px] uppercase font-bold tracking-wider bw-text-secondary mb-1.5 font-mono">
               Full Name
             </label>
             <input
@@ -92,23 +94,23 @@ export const Signup: React.FC<SignupProps> = ({ onSwitchToLogin }) => {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Dev Lead"
-              className="w-full px-4 py-2.5 rounded-xl liquid-input text-white text-sm font-mono"
+              className="w-full px-4 py-2.5 rounded-lg bw-input text-sm font-mono"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] uppercase font-bold tracking-wider text-emerald-200/80 mb-1.5 font-mono">
+            <label className="block text-[11px] uppercase font-bold tracking-wider bw-text-secondary mb-1.5 font-mono">
               Password
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#00ff66]/70 absolute left-3.5 top-3" />
+              <Lock className="w-4 h-4 bw-text-muted absolute left-3.5 top-3" />
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl liquid-input text-white text-sm font-mono"
+                className="w-full pl-10 pr-4 py-2.5 rounded-lg bw-input text-sm font-mono"
               />
             </div>
           </div>
@@ -117,10 +119,10 @@ export const Signup: React.FC<SignupProps> = ({ onSwitchToLogin }) => {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 rounded-xl liquid-btn-green text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 rounded-lg bw-btn-primary text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
-              <Sparkles className="w-4 h-4" />
               {isLoading ? 'Creating Account...' : 'Register Account'}
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </form>
@@ -128,9 +130,9 @@ export const Signup: React.FC<SignupProps> = ({ onSwitchToLogin }) => {
         <div className="text-center pt-1">
           <button
             onClick={onSwitchToLogin}
-            className="text-xs text-emerald-200/60 hover:text-white transition-colors cursor-pointer"
+            className="text-xs bw-text-secondary hover:underline cursor-pointer"
           >
-            Have an account? <span className="text-[#00ff66] underline font-semibold">Sign In</span>
+            Have an account? <span className="bw-text font-semibold underline">Sign In</span>
           </button>
         </div>
       </div>

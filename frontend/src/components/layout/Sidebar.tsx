@@ -1,240 +1,252 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
-  GitBranch,
-  ArrowRightLeft,
-  Code2,
-  PlaySquare,
+  LayoutGrid,
+  FolderGit2,
+  ShieldCheck,
   Server,
+  Cloud,
+  Terminal,
+  PlaySquare,
   Boxes,
   BarChart3,
   Layers,
-  Terminal,
-  ShieldCheck,
-  Cloud,
-  Bot,
-  Settings,
-  ChevronRight
+  ArrowRightLeft,
+  Code2,
+  HelpCircle,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ExternalLink,
+  X
 } from 'lucide-react';
+import { ThemeSwitchRow } from '../../context/ThemeContext';
+import { isStaticPagesMode } from '../../services/pagesRuntime';
 
 interface SidebarProps {
+  activeView: 'repositories' | 'project';
   currentTab: string;
+  onSelectOverview: () => void;
+  onSelectRepositories: () => void;
   onSelectTab: (tabId: string) => void;
-  activeProjectName?: string;
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
+  activeView,
   currentTab,
+  onSelectOverview,
+  onSelectRepositories,
   onSelectTab,
-  activeProjectName = 'blue-and-green'
+  mobileOpen = false,
+  onCloseMobile
 }) => {
-  const sections = [
-    {
-      title: 'Workspaces & Code',
-      items: [
-        {
-          id: 'repositories',
-          label: 'All Repositories',
-          icon: GitBranch,
-          badge: 'HOME',
-          badgeColor: 'green'
-        },
-        {
-          id: 'bluegreen',
-          label: 'Canary Switcher',
-          icon: ArrowRightLeft,
-          badge: ':80 LIVE',
-          badgeColor: 'green'
-        },
-        {
-          id: 'editor',
-          label: 'Source Code',
-          icon: Code2,
-          badge: 'GIT',
-          badgeColor: 'neutral'
-        }
-      ]
-    },
-    {
-      title: 'DevOps Control Engines',
-      items: [
-        {
-          id: 'nagios',
-          label: 'Nagios Core',
-          icon: ShieldCheck,
-          badge: ':8089 UP',
-          badgeColor: 'green'
-        },
-        {
-          id: 'aws-terraform',
-          label: 'Amazon Terraform CLI',
-          icon: Server,
-          badge: 'AWS EC2',
-          badgeColor: 'green'
-        },
-        {
-          id: 'terraform-iac',
-          label: 'Terraform IaC State',
-          icon: Cloud,
-          badge: '40 RES',
-          badgeColor: 'green'
-        },
-        {
-          id: 'ansible',
-          label: 'Ansible Automation',
-          icon: Terminal,
-          badge: 'v2.16',
-          badgeColor: 'emerald'
-        },
-        {
-          id: 'jenkins',
-          label: 'Jenkins CI/CD',
-          icon: PlaySquare,
-          badge: ':8085',
-          badgeColor: 'emerald'
-        },
-        {
-          id: 'docker',
-          label: 'Docker Runtime',
-          icon: Boxes,
-          badge: '7 CT',
-          badgeColor: 'green'
-        },
-        {
-          id: 'grafana',
-          label: 'Grafana Telemetry',
-          icon: BarChart3,
-          badge: ':3000',
-          badgeColor: 'neutral'
-        },
-        {
-          id: 'prometheus',
-          label: 'Prometheus TSDB',
-          icon: Layers,
-          badge: ':9090',
-          badgeColor: 'green'
-        }
-      ]
-    },
-    {
-      title: 'System & Intelligence',
-      items: [
-        {
-          id: 'ai',
-          label: 'DevOps AI Assistant',
-          icon: Bot,
-          badge: 'ACTIVE',
-          badgeColor: 'green'
-        },
-        {
-          id: 'settings',
-          label: 'Platform Settings',
-          icon: Settings,
-          badge: '',
-          badgeColor: 'neutral'
-        }
-      ]
-    }
+  const [collapsed, setCollapsed] = useState(false);
+
+  const navItems = [
+    { id: 'overview', label: 'Overview', icon: LayoutGrid, badge: '' },
+    { id: 'repositories', label: 'Repositories', icon: FolderGit2, badge: '' },
+    { id: 'nagios', label: 'Nagios Core', icon: ShieldCheck, badge: ':8089' },
+    { id: 'aws-terraform', label: 'AWS Terraform CLI', icon: Server, badge: 'EC2' },
+    { id: 'terraform-iac', label: 'Terraform IaC', icon: Cloud, badge: '40' },
+    { id: 'ansible', label: 'Ansible', icon: Terminal, badge: 'v2.16' },
+    { id: 'jenkins', label: 'Jenkins CI/CD', icon: PlaySquare, badge: ':8085' },
+    { id: 'docker', label: 'Docker Runtime', icon: Boxes, badge: '7' },
+    { id: 'grafana', label: 'Grafana', icon: BarChart3, badge: ':3000' },
+    { id: 'prometheus', label: 'Prometheus', icon: Layers, badge: ':9090' },
+    { id: 'bluegreen', label: 'Canary Switcher', icon: ArrowRightLeft, badge: ':80' },
+    { id: 'editor', label: 'Source Code', icon: Code2, badge: 'Git' }
   ];
 
-  const getBadgeStyle = (color: string) => {
-    switch (color) {
-      case 'green':
-        return 'bg-[#00ff66]/10 text-[#00ff66] border-[#00ff66]/30';
-      case 'emerald':
-        return 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30';
-      default:
-        return 'bg-white/[0.05] text-emerald-100/70 border-white/10';
+  const handleNavClick = (id: string) => {
+    if (id === 'repositories') {
+      onSelectRepositories();
+    } else if (id === 'overview') {
+      onSelectOverview();
+    } else {
+      onSelectTab(id);
     }
+    onCloseMobile?.();
   };
 
-  return (
-    <aside className="w-64 border-r border-[#1e1e24] bg-[#07070a] p-4 flex flex-col justify-between shrink-0 min-h-[calc(100vh-3.5rem)] relative z-20">
-      <div className="space-y-6">
-        {/* Active Scope Card */}
-        <div className="p-3 rounded-lg bg-[#0e0e13] border border-[#23232c] flex items-center justify-between">
-          <div className="truncate">
-            <span className="text-[10px] uppercase font-bold text-neutral-400 tracking-wider block">
-              Active Project Scope
-            </span>
-            <span className="text-xs font-bold text-white truncate block mt-0.5">
-              {activeProjectName}
-            </span>
-          </div>
-          <span className="w-2 h-2 rounded-full bg-[#00ff66] shadow-[0_0_10px_#00ff66] shrink-0" />
-        </div>
+  const isNavActive = (id: string) => {
+    if (activeView === 'repositories') {
+      return id === 'repositories';
+    }
+    return currentTab === id;
+  };
 
-        {/* Sorted Sections */}
-        <div className="space-y-5">
-          {sections.map((sec, sIdx) => (
-            <div key={sIdx} className="space-y-1.5">
-              <h3 className="text-[10px] uppercase font-extrabold text-neutral-500 tracking-widest px-2 mb-2">
-                {sec.title}
-              </h3>
+  const openAiAssistant = () => {
+    window.dispatchEvent(new CustomEvent('forkline:open-ai'));
+    onCloseMobile?.();
+  };
 
-              <div className="space-y-0.5">
-                {sec.items.map((item) => {
-                  const Icon = item.icon;
-                  const isActive =
-                    currentTab === item.id ||
-                    (item.id === 'repositories' && currentTab === 'overview') ||
-                    (item.id === 'jenkins' && currentTab === 'cicd') ||
-                    (item.id === 'terraform-iac' && currentTab === 'terraform');
+  const liveHref = isStaticPagesMode() ? 'http://100.58.212.217' : 'http://localhost:80';
 
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => onSelectTab(item.id)}
-                      className={`w-full flex items-center justify-between py-2 px-3 rounded-md text-xs font-medium transition-all cursor-pointer ${
-                        isActive
-                          ? 'bg-white text-black font-bold shadow-md shadow-white/5'
-                          : 'text-neutral-300 hover:text-white hover:bg-[#121218]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 truncate">
-                        <Icon
-                          className={`w-4 h-4 shrink-0 ${
-                            isActive ? 'text-black' : 'text-neutral-400'
-                          }`}
-                        />
-                        <span className="truncate">{item.label}</span>
-                      </div>
-
-                      {item.badge && (
-                        <span
-                          className={`text-[9px] px-1.5 py-0.5 rounded font-mono font-bold border shrink-0 ${
-                            isActive
-                              ? 'bg-black text-white border-black'
-                              : getBadgeStyle(item.badgeColor)
-                          }`}
-                        >
-                          {item.badge}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
+  const sidebarBody = (
+    <div className="flex flex-col justify-between h-full py-4 px-3 select-none">
+      {/* Top Brand + Primary Navigation */}
+      <div className="space-y-5">
+        <div
+          className={`flex items-center ${
+            collapsed ? 'justify-center px-1' : 'justify-between px-2'
+          } h-9`}
+        >
+          {!collapsed && (
+            <button
+              type="button"
+              onClick={onSelectOverview}
+              className="flex items-center gap-2.5 cursor-pointer text-left"
+            >
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#3b82f6] to-[#8b5cf6] text-white flex items-center justify-center font-black text-xs tracking-tighter">
+                F/
               </div>
-            </div>
-          ))}
+              <span className="font-bold tracking-tight bw-text text-base">Forkline</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setCollapsed((prev) => !prev)}
+            className="hidden md:flex p-1.5 rounded-lg bw-text-muted bw-row cursor-pointer"
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="w-4 h-4" />
+            ) : (
+              <PanelLeftClose className="w-4 h-4" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            className="md:hidden p-1.5 rounded-lg bw-text-muted bw-row cursor-pointer"
+            aria-label="Close navigation menu"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
+
+        <nav className="space-y-1">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = isNavActive(item.id);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleNavClick(item.id)}
+                title={collapsed ? item.label : undefined}
+                className={`w-full flex items-center ${
+                  collapsed ? 'justify-center px-2 py-2.5' : 'justify-between px-3.5 py-2.5'
+                } rounded-full text-xs transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[var(--bw-hover)] bw-text font-semibold'
+                    : 'bw-text-secondary bw-row font-medium'
+                }`}
+              >
+                <span className="flex items-center gap-3 truncate">
+                  <Icon
+                    className={`w-4 h-4 shrink-0 ${
+                      active ? 'bw-text' : 'bw-text-muted'
+                    }`}
+                  />
+                  {!collapsed && <span className="truncate">{item.label}</span>}
+                </span>
+
+                {!collapsed && item.badge && (
+                  <span
+                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md ${
+                      active
+                        ? 'bw-text-secondary bg-[var(--bw-panel)]'
+                        : 'bw-text-muted'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
       </div>
 
-      {/* Clean System Status Footer */}
-      <div className="p-3 rounded-lg bg-[#0a0a0f] border border-[#1a1a22] text-[11px] font-mono space-y-1.5 mt-6">
-        <div className="flex items-center justify-between">
-          <span className="text-neutral-400">Mesh Core</span>
-          <span className="text-[#00ff66] font-bold flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00ff66]" />
-            ONLINE
-          </span>
-        </div>
-        <div className="text-[10px] text-neutral-500 flex justify-between pt-1 border-t border-[#16161c]">
-          <span>Ingress :80</span>
-          <span>Jenkins :8085</span>
-          <span>Nagios :8089</span>
-        </div>
+      {/* Bottom Controls + High-Contrast Cluster Card */}
+      <div className="space-y-2.5 pt-4 border-t bw-border mt-4">
+        <button
+          type="button"
+          onClick={openAiAssistant}
+          className={`w-full flex items-center ${
+            collapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3 py-2'
+          } rounded-xl text-xs font-medium bw-text-secondary bw-row cursor-pointer transition-colors`}
+        >
+          <HelpCircle className="w-4 h-4 shrink-0" />
+          {!collapsed && <span>Help &amp; AI Pilot</span>}
+        </button>
+
+        <ThemeSwitchRow collapsed={collapsed} />
+
+        {!collapsed && (
+          <div className="dash-contrast-card p-4 mt-2 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#7c5cff] text-white tracking-wide">
+                AWS LIVE
+              </span>
+              <span className="text-[10px] font-mono opacity-60">us-east-1</span>
+            </div>
+
+            <div>
+              <div className="text-lg font-extrabold tracking-tight leading-tight font-mono">
+                100.58.212.217
+              </div>
+              <p className="text-[11px] opacity-65 mt-0.5">
+                40 Terraform Res &bull; 8/8 UP
+              </p>
+            </div>
+
+            <a
+              href={liveHref}
+              target="_blank"
+              rel="noreferrer"
+              className="w-full py-2 px-3 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-opacity hover:opacity-90"
+              style={{
+                backgroundColor: 'var(--bw-panel)',
+                color: 'var(--bw-text)'
+              }}
+            >
+              <span>Open Live :80</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+        )}
       </div>
-    </aside>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop Sticky Sidebar */}
+      <aside
+        className={`hidden md:block shrink-0 bw-nav border-r bw-border sticky top-0 h-screen overflow-y-auto no-scrollbar transition-all duration-150 ${
+          collapsed ? 'w-[74px]' : 'w-[240px]'
+        }`}
+      >
+        {sidebarBody}
+      </aside>
+
+      {/* Mobile Overlay Drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 md:hidden flex">
+          <div
+            className="fixed inset-0 bg-black/60"
+            onClick={onCloseMobile}
+          />
+          <aside className="relative z-10 w-[256px] max-w-[82vw] h-full bw-nav border-r bw-border overflow-y-auto">
+            {sidebarBody}
+          </aside>
+        </div>
+      )}
+    </>
   );
 };
 

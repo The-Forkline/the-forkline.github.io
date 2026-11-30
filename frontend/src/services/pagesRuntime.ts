@@ -1,5 +1,5 @@
 // GitHub Pages Static Cloud Preview Runtime
-// Active ONLY on static Pages hosts (*.github.io / ramlokesh.me) or when VITE_STATIC_PAGES === 'true'.
+// Active ONLY on static Pages hosts (*.github.io) or when VITE_STATIC_PAGES === 'true'.
 // Local dev (:5173) and Master Gateway (:8000) bypass this completely and call live Spring/Python backends.
 
 export function isStaticPagesMode(): boolean {
@@ -8,7 +8,7 @@ export function isStaticPagesMode(): boolean {
   }
   if (typeof window !== 'undefined') {
     const h = window.location.hostname.toLowerCase();
-    return h.endsWith('.github.io') || h === 'ramlokesh.me' || h === 'www.ramlokesh.me';
+    return h.endsWith('.github.io');
   }
   return false;
 }

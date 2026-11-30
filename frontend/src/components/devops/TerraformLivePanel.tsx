@@ -139,36 +139,36 @@ export const TerraformLivePanel: React.FC<TerraformLivePanelProps> = ({ initialS
   );
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto text-white">
-      {/* Liquid Glass Top Header */}
-      <div className="p-6 rounded-3xl liquid-glass flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="space-y-6 max-w-7xl mx-auto">
+      {/* Header */}
+      <div className="p-6 rounded-xl bw-panel flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-xl font-black tracking-tight text-white">TERRAFORM CLOUD & AWS IAC</h1>
-            <span className="text-xs px-3 py-0.5 rounded-full font-mono font-bold liquid-badge-green">
+            <h1 className="text-xl font-black tracking-tight bw-text">TERRAFORM CLOUD & AWS IAC</h1>
+            <span className="text-xs px-2.5 py-0.5 rounded-md font-mono font-bold bw-badge">
               v{info?.version || '1.17.1'} CONNECTED
             </span>
-            <span className="text-xs text-emerald-200/70 font-mono">us-east-1</span>
+            <span className="text-xs bw-text-secondary font-mono">us-east-1</span>
           </div>
-          <p className="text-xs text-emerald-100/70 mt-1.5 font-sans">
+          <p className="text-xs bw-text-secondary mt-1.5 font-sans">
             Declarative AWS cloud infrastructure provisioning, state explorer, and live plan terminal
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <button
             onClick={handleValidate}
             disabled={isValidating}
-            className="px-4 py-2 rounded-xl text-xs font-bold liquid-btn-glass flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            className="px-4 py-2 rounded-lg text-xs font-semibold bw-btn-secondary flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#00ff66]" />
+            <CheckCircle2 className="w-3.5 h-3.5" />
             {isValidating ? 'Validating...' : 'Validate Syntax'}
           </button>
 
           <button
             onClick={handleRunPlan}
             disabled={isRunningPlan}
-            className="px-4 py-2 rounded-xl text-xs font-extrabold liquid-btn-green flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            className="px-4 py-2 rounded-lg text-xs font-bold bw-btn-primary flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             <Play className={`w-3.5 h-3.5 ${isRunningPlan ? 'animate-spin' : ''}`} />
             {isRunningPlan ? 'Executing Plan...' : 'Run Terraform Plan'}
@@ -177,49 +177,49 @@ export const TerraformLivePanel: React.FC<TerraformLivePanelProps> = ({ initialS
       </div>
 
       {validationMsg && (
-        <div className="p-4 rounded-2xl liquid-glass border-[#00ff66]/50 text-xs font-mono text-[#00ff66] flex items-center justify-between">
+        <div className="p-4 rounded-xl bw-subtle text-xs font-mono bw-text flex items-center justify-between">
           <span>{validationMsg}</span>
-          <button onClick={() => setValidationMsg(null)} className="text-emerald-200/70 hover:text-white cursor-pointer">&times;</button>
+          <button onClick={() => setValidationMsg(null)} className="bw-text-secondary hover:opacity-100 cursor-pointer">&times;</button>
         </div>
       )}
 
-      {/* 4 Liquid Glass AWS Cloud KPI Cards */}
+      {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 font-mono">
-        <div className="p-5 rounded-2xl liquid-glass">
-          <span className="text-[10px] text-emerald-200/60 uppercase block font-bold mb-1">
+        <div className="p-5 rounded-xl bw-panel">
+          <span className="text-[10px] bw-text-muted uppercase block font-bold mb-1">
             EC2 Compute Public IP
           </span>
-          <div className="text-lg font-bold text-[#00ff66] truncate">{publicIp}</div>
-          <span className="text-[10px] text-emerald-200/50 mt-1 block">AWS us-east-1 Instance</span>
+          <div className="text-lg font-bold bw-text truncate">{publicIp}</div>
+          <span className="text-[10px] bw-text-muted mt-1 block">AWS us-east-1 Instance</span>
         </div>
 
-        <div className="p-5 rounded-2xl liquid-glass">
-          <span className="text-[10px] text-emerald-200/60 uppercase block font-bold mb-1">
+        <div className="p-5 rounded-xl bw-panel">
+          <span className="text-[10px] bw-text-muted uppercase block font-bold mb-1">
             VPC Network
           </span>
-          <div className="text-lg font-bold text-white truncate">{vpcId}</div>
-          <span className="text-[10px] text-emerald-200/50 mt-1 block">Isolated Virtual Cloud</span>
+          <div className="text-lg font-bold bw-text truncate">{vpcId}</div>
+          <span className="text-[10px] bw-text-muted mt-1 block">Isolated Virtual Cloud</span>
         </div>
 
-        <div className="p-5 rounded-2xl liquid-glass">
-          <span className="text-[10px] text-emerald-200/60 uppercase block font-bold mb-1">
+        <div className="p-5 rounded-xl bw-panel">
+          <span className="text-[10px] bw-text-muted uppercase block font-bold mb-1">
             Instance Identifier
           </span>
-          <div className="text-lg font-bold text-white truncate">{instanceId}</div>
-          <span className="text-[10px] text-emerald-200/50 mt-1 block">t3.micro Node</span>
+          <div className="text-lg font-bold bw-text truncate">{instanceId}</div>
+          <span className="text-[10px] bw-text-muted mt-1 block">t3.small Node</span>
         </div>
 
-        <div className="p-5 rounded-2xl liquid-glass">
-          <span className="text-[10px] text-emerald-200/60 uppercase block font-bold mb-1">
+        <div className="p-5 rounded-xl bw-panel">
+          <span className="text-[10px] bw-text-muted uppercase block font-bold mb-1">
             Managed Resources
           </span>
-          <div className="text-lg font-bold text-[#00ff66]">{resources.length || 40} in State</div>
-          <span className="text-[10px] text-emerald-200/50 mt-1 block">terraform.tfstate</span>
+          <div className="text-lg font-bold bw-text">{resources.length || 40} in State</div>
+          <span className="text-[10px] bw-text-muted mt-1 block">terraform.tfstate</span>
         </div>
       </div>
 
-      {/* Liquid Glass Segmented Sub-Tabs */}
-      <div className="p-1.5 rounded-2xl liquid-glass-subtle inline-flex flex-wrap items-center gap-1.5 text-xs font-medium">
+      {/* Sub-Tabs */}
+      <div className="p-1 rounded-xl bw-subtle inline-flex flex-wrap items-center gap-1 text-xs font-medium">
         {[
           { id: 'topology', label: 'AWS Cloud Topology & EC2' },
           { id: 'resources', label: `State Explorer (${resources.length || 40} AWS Resources)` },
@@ -229,10 +229,8 @@ export const TerraformLivePanel: React.FC<TerraformLivePanelProps> = ({ initialS
           <button
             key={tab.id}
             onClick={() => setActiveSubTab(tab.id as any)}
-            className={`px-4 py-2 rounded-xl transition-all cursor-pointer ${
-              activeSubTab === tab.id
-                ? 'liquid-btn-green font-extrabold'
-                : 'text-emerald-100/70 hover:text-[#00ff66]'
+            className={`px-3.5 py-2 rounded-lg cursor-pointer ${
+              activeSubTab === tab.id ? 'bw-btn-primary font-bold' : 'bw-text-secondary bw-row'
             }`}
           >
             {tab.label}
@@ -240,70 +238,70 @@ export const TerraformLivePanel: React.FC<TerraformLivePanelProps> = ({ initialS
         ))}
       </div>
 
-      {/* TAB 1: AWS TOPOLOGY & CLOUD DETAILS */}
+      {/* TAB 1: TOPOLOGY */}
       {activeSubTab === 'topology' && (
         <div className="space-y-4">
-          <div className="p-6 rounded-3xl liquid-glass space-y-5 font-mono">
-            <div className="flex items-center justify-between pb-4 border-b border-[#00ff66]/15">
+          <div className="p-6 rounded-xl bw-panel space-y-5 font-mono">
+            <div className="flex items-center justify-between pb-4 border-b bw-border">
               <div>
-                <h3 className="text-sm font-bold text-white uppercase">Cloud Instance SSH Access</h3>
-                <p className="text-xs text-emerald-100/70 font-sans mt-0.5">
+                <h3 className="text-sm font-bold bw-text uppercase">Cloud Instance SSH Access</h3>
+                <p className="text-xs bw-text-secondary font-sans mt-0.5">
                   Direct SSH ingress configured for EC2 security group
                 </p>
               </div>
               <button
                 onClick={() => copyToClipboard(sshCmd, 'ssh')}
-                className="px-3.5 py-2 rounded-xl liquid-btn-glass text-xs flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bw-btn-secondary text-xs flex items-center gap-1.5 cursor-pointer"
               >
-                {copiedKey === 'ssh' ? <Check className="w-3.5 h-3.5 text-[#00ff66]" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedKey === 'ssh' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 {copiedKey === 'ssh' ? 'Copied' : 'Copy SSH Command'}
               </button>
             </div>
 
-            <div className="p-4 rounded-2xl liquid-terminal text-[#00ff66] text-xs font-mono overflow-x-auto">
+            <div className="p-4 rounded-lg bw-terminal text-xs font-mono overflow-x-auto">
               <code>{sshCmd}</code>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-              <div className="p-4 rounded-2xl liquid-glass-subtle space-y-2">
-                <span className="text-[11px] text-emerald-200/70 uppercase font-bold block">ECR Container Registry</span>
-                <div className="text-xs text-white truncate font-mono">{ecrUrl}</div>
-                <span className="text-[10px] text-emerald-200/50">Image repository for candidate Docker pushes</span>
+              <div className="p-4 rounded-lg bw-subtle space-y-1.5">
+                <span className="text-[11px] bw-text-muted uppercase font-bold block">ECR Container Registry</span>
+                <div className="text-xs bw-text truncate font-mono">{ecrUrl}</div>
+                <span className="text-[10px] bw-text-muted">Image repository for candidate Docker pushes</span>
               </div>
 
-              <div className="p-4 rounded-2xl liquid-glass-subtle space-y-2">
-                <span className="text-[11px] text-emerald-200/70 uppercase font-bold block">AWS Provider Target</span>
-                <div className="text-xs text-white font-mono">Region: us-east-1 &bull; Account: 036281891115</div>
-                <span className="text-[10px] text-emerald-200/50">Managed via Terraform environments/dev/</span>
+              <div className="p-4 rounded-lg bw-subtle space-y-1.5">
+                <span className="text-[11px] bw-text-muted uppercase font-bold block">AWS Provider Target</span>
+                <div className="text-xs bw-text font-mono">Region: us-east-1 &bull; Account: 036281891115</div>
+                <span className="text-[10px] bw-text-muted">Managed via Terraform environments/dev/</span>
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* TAB 2: STATE EXPLORER (40 AWS RESOURCES) */}
+      {/* TAB 2: STATE EXPLORER */}
       {activeSubTab === 'resources' && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 rounded-2xl liquid-glass">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 rounded-xl bw-panel">
             <div className="flex items-center gap-3">
-              <span className="text-xs text-emerald-200/70 font-medium">Search Resources:</span>
+              <span className="text-xs bw-text-secondary font-medium">Search Resources:</span>
               <input
                 type="text"
                 value={filterQuery}
                 onChange={(e) => setFilterQuery(e.target.value)}
                 placeholder="Filter by type, name, module..."
-                className="liquid-input px-3.5 py-2 text-xs text-white rounded-xl w-64 font-mono"
+                className="bw-input px-3.5 py-2 text-xs rounded-lg w-64 font-mono"
               />
             </div>
 
-            <span className="text-xs text-emerald-200/70 font-mono">
-              Showing <strong className="text-[#00ff66]">{filteredResources.length}</strong> of {resources.length} resources
+            <span className="text-xs bw-text-secondary font-mono">
+              Showing <strong className="bw-text">{filteredResources.length}</strong> of {resources.length} resources
             </span>
           </div>
 
-          <div className="rounded-3xl liquid-glass overflow-hidden">
+          <div className="rounded-xl bw-panel overflow-hidden">
             <table className="w-full text-xs text-left">
-              <thead className="bg-white/[0.04] text-emerald-200/70 text-[10px] uppercase font-bold tracking-wider border-b border-[#00ff66]/15">
+              <thead className="bw-subtle bw-text-secondary text-[10px] uppercase font-bold tracking-wider border-b bw-border">
                 <tr>
                   <th className="py-3.5 px-5">Resource Type</th>
                   <th className="py-3.5 px-5">Resource Name</th>
@@ -311,13 +309,13 @@ export const TerraformLivePanel: React.FC<TerraformLivePanelProps> = ({ initialS
                   <th className="py-3.5 px-5">Cloud Identifier / ARN</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#00ff66]/10 font-mono">
+              <tbody className="bw-divider-y font-mono">
                 {filteredResources.map((r, i) => (
-                  <tr key={i} className="hover:bg-[#00ff66]/[0.05] transition-colors">
-                    <td className="py-3.5 px-5 text-[#00ff66] font-semibold">{r.type}</td>
-                    <td className="py-3.5 px-5 text-white font-bold">{r.name}</td>
-                    <td className="py-3.5 px-5 text-emerald-200/60">{r.module || 'root'}</td>
-                    <td className="py-3.5 px-5 text-emerald-100/80 text-[11px] truncate max-w-xs">{r.id}</td>
+                  <tr key={i} className="bw-row transition-colors">
+                    <td className="py-3.5 px-5 bw-text font-semibold">{r.type}</td>
+                    <td className="py-3.5 px-5 bw-text font-bold">{r.name}</td>
+                    <td className="py-3.5 px-5 bw-text-muted">{r.module || 'root'}</td>
+                    <td className="py-3.5 px-5 bw-text-secondary text-[11px] truncate max-w-xs">{r.id}</td>
                   </tr>
                 ))}
               </tbody>
@@ -326,51 +324,51 @@ export const TerraformLivePanel: React.FC<TerraformLivePanelProps> = ({ initialS
         </div>
       )}
 
-      {/* TAB 3: PLAN & EXECUTION TERMINAL */}
+      {/* TAB 3: PLAN TERMINAL */}
       {activeSubTab === 'console' && (
-        <div className="p-6 rounded-3xl liquid-glass space-y-3 font-mono">
+        <div className="p-6 rounded-xl bw-panel space-y-3 font-mono">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-bold text-white uppercase">
-              <Terminal className="w-4 h-4 text-[#00ff66]" />
+            <div className="flex items-center gap-2 text-xs font-bold bw-text uppercase">
+              <Terminal className="w-4 h-4" />
               <span>Terraform Plan Execution Output</span>
             </div>
-            <span className="text-xs text-[#00ff66]">
+            <span className="text-xs bw-text font-semibold">
               {isRunningPlan ? 'Status: RUNNING CLI...' : 'READY'}
             </span>
           </div>
 
-          <pre className="p-5 rounded-2xl liquid-terminal text-[#00ff66] text-xs font-mono h-96 overflow-y-auto whitespace-pre-wrap leading-relaxed select-text">
+          <pre className="p-5 rounded-lg bw-terminal text-xs font-mono h-96 overflow-y-auto whitespace-pre-wrap leading-relaxed select-text">
             {planLog ||
               `# Click 'Run Terraform Plan' to execute native Terraform CLI in terraform/environments/dev/.\n$ terraform plan -no-color`}
           </pre>
         </div>
       )}
 
-      {/* TAB 4: OUTPUTS & VARIABLES */}
+      {/* TAB 4: OUTPUTS */}
       {activeSubTab === 'outputs' && (
-        <div className="p-6 rounded-3xl liquid-glass space-y-4 font-mono">
-          <h3 className="text-sm font-bold text-white uppercase pb-3 border-b border-[#00ff66]/15">
+        <div className="p-6 rounded-xl bw-panel space-y-4 font-mono">
+          <h3 className="text-sm font-bold bw-text uppercase pb-3 border-b bw-border">
             Terraform Root Module Outputs
           </h3>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {outputs ? (
               Object.entries(outputs).map(([k, v]: [string, any]) => (
-                <div key={k} className="p-4 rounded-2xl liquid-glass-subtle flex items-center justify-between">
+                <div key={k} className="p-4 rounded-lg bw-subtle flex items-center justify-between">
                   <div>
-                    <span className="text-xs font-bold text-white block">{k}</span>
-                    <span className="text-[11px] text-[#00ff66] font-mono mt-0.5 block">{String(v.value)}</span>
+                    <span className="text-xs font-bold bw-text block">{k}</span>
+                    <span className="text-[11px] bw-text-secondary font-mono mt-0.5 block">{String(v.value)}</span>
                   </div>
                   <button
                     onClick={() => copyToClipboard(String(v.value), k)}
-                    className="p-2 rounded-xl liquid-btn-glass text-emerald-100/70 hover:text-[#00ff66] cursor-pointer"
+                    className="p-2 rounded-lg bw-btn-secondary cursor-pointer"
                   >
-                    {copiedKey === k ? <Check className="w-3.5 h-3.5 text-[#00ff66]" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedKey === k ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
                 </div>
               ))
             ) : (
-              <div className="text-xs text-emerald-200/50 py-4 text-center">No outputs loaded.</div>
+              <div className="text-xs bw-text-muted py-4 text-center">No outputs loaded.</div>
             )}
           </div>
         </div>

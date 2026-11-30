@@ -155,43 +155,39 @@ export const AnsibleLivePanel: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto text-white">
-      {/* Liquid Glass Top Header */}
-      <div className="p-6 rounded-3xl liquid-glass flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="space-y-6 max-w-7xl mx-auto">
+      {/* Header */}
+      <div className="p-6 rounded-xl bw-panel flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-xl font-black tracking-tight text-white">
-              ANSIBLE AUTOMATION & CONFIGURATION ENGINE
+            <h1 className="text-xl font-black tracking-tight bw-text">
+              ANSIBLE AUTOMATION ENGINE
             </h1>
-            <span className="text-xs px-3 py-0.5 rounded-full font-mono font-bold liquid-badge-green">
+            <span className="text-xs px-2.5 py-0.5 rounded-md font-mono font-bold bw-badge">
               v2.16.4 ACTIVE
             </span>
           </div>
-          <p className="text-xs text-emerald-100/70 mt-1.5 font-sans">
+          <p className="text-xs bw-text-secondary mt-1.5 font-sans">
             Idempotent multi-tier configuration, candidate Docker deployment, and Nginx upstream reloads
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <button
-            onClick={handleRunPlaybook}
-            disabled={isRunning}
-            className="px-5 py-2.5 rounded-xl text-xs font-extrabold liquid-btn-green flex items-center gap-2 cursor-pointer disabled:opacity-50"
-          >
-            <Play className={`w-3.5 h-3.5 ${isRunning ? 'animate-spin' : ''}`} />
-            {isRunning ? 'Running Tasks...' : 'Execute Ansible Playbook'}
-          </button>
-        </div>
+        <button
+          onClick={handleRunPlaybook}
+          disabled={isRunning}
+          className="px-4 py-2 rounded-lg text-xs font-bold bw-btn-primary flex items-center gap-2 cursor-pointer disabled:opacity-50"
+        >
+          <Play className={`w-3.5 h-3.5 ${isRunning ? 'animate-spin' : ''}`} />
+          {isRunning ? 'Running Tasks...' : 'Execute Ansible Playbook'}
+        </button>
       </div>
 
-      {/* Segmented Liquid Glass Sub-Tabs */}
-      <div className="p-1.5 rounded-2xl liquid-glass-subtle inline-flex flex-wrap items-center gap-1.5 text-xs font-medium">
+      {/* Sub-Tabs */}
+      <div className="p-1 rounded-xl bw-subtle inline-flex flex-wrap items-center gap-1 text-xs font-medium">
         <button
           onClick={() => setActiveTab('console')}
-          className={`px-4 py-2 rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
-            activeTab === 'console'
-              ? 'liquid-btn-green font-extrabold'
-              : 'text-emerald-100/70 hover:text-[#00ff66]'
+          className={`px-3.5 py-2 rounded-lg flex items-center gap-2 cursor-pointer ${
+            activeTab === 'console' ? 'bw-btn-primary font-bold' : 'bw-text-secondary bw-row'
           }`}
         >
           <Terminal className="w-3.5 h-3.5" />
@@ -200,10 +196,8 @@ export const AnsibleLivePanel: React.FC = () => {
 
         <button
           onClick={() => setActiveTab('playbook')}
-          className={`px-4 py-2 rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
-            activeTab === 'playbook'
-              ? 'liquid-btn-green font-extrabold'
-              : 'text-emerald-100/70 hover:text-[#00ff66]'
+          className={`px-3.5 py-2 rounded-lg flex items-center gap-2 cursor-pointer ${
+            activeTab === 'playbook' ? 'bw-btn-primary font-bold' : 'bw-text-secondary bw-row'
           }`}
         >
           <FileCode className="w-3.5 h-3.5" />
@@ -212,10 +206,8 @@ export const AnsibleLivePanel: React.FC = () => {
 
         <button
           onClick={() => setActiveTab('inventory')}
-          className={`px-4 py-2 rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
-            activeTab === 'inventory'
-              ? 'liquid-btn-green font-extrabold'
-              : 'text-emerald-100/70 hover:text-[#00ff66]'
+          className={`px-3.5 py-2 rounded-lg flex items-center gap-2 cursor-pointer ${
+            activeTab === 'inventory' ? 'bw-btn-primary font-bold' : 'bw-text-secondary bw-row'
           }`}
         >
           <Server className="w-3.5 h-3.5" />
@@ -224,10 +216,8 @@ export const AnsibleLivePanel: React.FC = () => {
 
         <button
           onClick={() => setActiveTab('config')}
-          className={`px-4 py-2 rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
-            activeTab === 'config'
-              ? 'liquid-btn-green font-extrabold'
-              : 'text-emerald-100/70 hover:text-[#00ff66]'
+          className={`px-3.5 py-2 rounded-lg flex items-center gap-2 cursor-pointer ${
+            activeTab === 'config' ? 'bw-btn-primary font-bold' : 'bw-text-secondary bw-row'
           }`}
         >
           <Settings className="w-3.5 h-3.5" />
@@ -235,61 +225,55 @@ export const AnsibleLivePanel: React.FC = () => {
         </button>
       </div>
 
-      {/* TAB 1: RUNNER & CONSOLE */}
+      {/* TAB 1: CONSOLE */}
       {activeTab === 'console' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono">
-            {/* Playbook Selector */}
-            <div className="p-5 rounded-3xl liquid-glass space-y-3">
-              <div className="flex items-center justify-between text-emerald-200/70 text-xs">
+            <div className="p-5 rounded-xl bw-panel space-y-3">
+              <div className="flex items-center justify-between bw-text-secondary text-xs">
                 <span className="uppercase font-bold tracking-wider">Select Playbook</span>
-                <ListTree className="w-4 h-4 text-[#00ff66]" />
+                <ListTree className="w-4 h-4 bw-text" />
               </div>
               <div className="space-y-2">
                 {playbooks.map((p) => (
                   <div
                     key={p.id}
                     onClick={() => setSelectedPlaybook(p.filename)}
-                    className={`p-3.5 rounded-2xl cursor-pointer text-xs transition-all ${
+                    className={`p-3 rounded-lg cursor-pointer text-xs ${
                       selectedPlaybook === p.filename
-                        ? 'liquid-badge-green font-bold'
-                        : 'liquid-glass-subtle text-emerald-100/70 hover:border-[#00ff66]/40'
+                        ? 'bw-badge-solid font-bold'
+                        : 'bw-subtle bw-text'
                     }`}
                   >
-                    <div className="font-semibold text-white">{p.filename}</div>
-                    <div className="text-[11px] text-emerald-200/60 mt-0.5 truncate">{p.name}</div>
+                    <div className="font-semibold">{p.filename}</div>
+                    <div className="text-[11px] opacity-75 mt-0.5 truncate">{p.name}</div>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Extra Variables */}
-            <div className="p-5 rounded-3xl liquid-glass space-y-4">
-              <div className="flex items-center justify-between text-emerald-200/70 text-xs">
+            <div className="p-5 rounded-xl bw-panel space-y-4">
+              <div className="flex items-center justify-between bw-text-secondary text-xs">
                 <span className="uppercase font-bold tracking-wider">Extra Variables</span>
-                <Sliders className="w-4 h-4 text-[#00ff66]" />
+                <Sliders className="w-4 h-4 bw-text" />
               </div>
               <div>
-                <label className="text-xs text-emerald-200/70 block mb-1.5 font-sans">
+                <label className="text-xs bw-text-secondary block mb-1.5 font-sans">
                   Target Cluster (deploy_env)
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     onClick={() => setDeployEnv('blue')}
-                    className={`py-2.5 text-xs rounded-xl font-bold transition-all cursor-pointer ${
-                      deployEnv === 'blue'
-                        ? 'liquid-btn-green'
-                        : 'liquid-btn-glass text-emerald-100/70'
+                    className={`py-2 text-xs rounded-lg font-bold cursor-pointer ${
+                      deployEnv === 'blue' ? 'bw-btn-primary' : 'bw-btn-secondary'
                     }`}
                   >
                     BLUE (:8001)
                   </button>
                   <button
                     onClick={() => setDeployEnv('green')}
-                    className={`py-2.5 text-xs rounded-xl font-bold transition-all cursor-pointer ${
-                      deployEnv === 'green'
-                        ? 'liquid-btn-green'
-                        : 'liquid-btn-glass text-emerald-100/70'
+                    className={`py-2 text-xs rounded-lg font-bold cursor-pointer ${
+                      deployEnv === 'green' ? 'bw-btn-primary' : 'bw-btn-secondary'
                     }`}
                   >
                     GREEN (:8002)
@@ -298,58 +282,56 @@ export const AnsibleLivePanel: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-xs text-emerald-200/70 block mb-1.5 font-sans">
+                <label className="text-xs bw-text-secondary block mb-1.5 font-sans">
                   Release Version (app_version)
                 </label>
                 <input
                   type="text"
                   value={appVersion}
                   onChange={(e) => setAppVersion(e.target.value)}
-                  className="w-full liquid-input px-3.5 py-2 text-xs text-white rounded-xl font-mono"
+                  className="w-full bw-input px-3.5 py-2 text-xs rounded-lg font-mono"
                 />
               </div>
             </div>
 
-            {/* Inventory Targets */}
-            <div className="p-5 rounded-3xl liquid-glass space-y-3">
-              <div className="flex items-center justify-between text-emerald-200/70 text-xs">
+            <div className="p-5 rounded-xl bw-panel space-y-3">
+              <div className="flex items-center justify-between bw-text-secondary text-xs">
                 <span className="uppercase font-bold tracking-wider">Inventory Targets</span>
-                <Server className="w-4 h-4 text-[#00ff66]" />
+                <Server className="w-4 h-4 bw-text" />
               </div>
               <div className="space-y-2 text-xs">
-                <div className="p-3 rounded-xl liquid-glass-subtle flex justify-between">
-                  <span className="text-emerald-200/60">app_servers</span>
-                  <span className="text-[#00ff66] font-bold">app-blue, app-green</span>
+                <div className="p-3 rounded-lg bw-subtle flex justify-between">
+                  <span className="bw-text-muted">app_servers</span>
+                  <span className="bw-text font-bold">app-blue, app-green</span>
                 </div>
-                <div className="p-3 rounded-xl liquid-glass-subtle flex justify-between">
-                  <span className="text-emerald-200/60">ingress_lb</span>
-                  <span className="text-[#00ff66] font-bold">nginx-proxy (:80)</span>
+                <div className="p-3 rounded-lg bw-subtle flex justify-between">
+                  <span className="bw-text-muted">ingress_lb</span>
+                  <span className="bw-text font-bold">nginx-proxy (:80)</span>
                 </div>
-                <div className="p-3 rounded-xl liquid-glass-subtle flex justify-between">
-                  <span className="text-emerald-200/60">monitoring</span>
-                  <span className="text-white">prometheus, grafana</span>
+                <div className="p-3 rounded-lg bw-subtle flex justify-between">
+                  <span className="bw-text-muted">monitoring</span>
+                  <span className="bw-text">prometheus, grafana</span>
                 </div>
-                <div className="p-3 rounded-xl liquid-glass-subtle flex justify-between">
-                  <span className="text-emerald-200/60">cloud_ec2</span>
-                  <span className="text-[#00ff66] font-bold">100.58.212.217</span>
+                <div className="p-3 rounded-lg bw-subtle flex justify-between">
+                  <span className="bw-text-muted">cloud_ec2</span>
+                  <span className="bw-text font-bold">100.58.212.217</span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Execution Terminal */}
-          <div className="p-6 rounded-3xl liquid-glass space-y-3 font-mono">
+          <div className="p-6 rounded-xl bw-panel space-y-3 font-mono">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-bold text-white uppercase">
-                <Terminal className="w-4 h-4 text-[#00ff66]" />
+              <div className="flex items-center gap-2 text-xs font-bold bw-text uppercase">
+                <Terminal className="w-4 h-4" />
                 <span>Ansible Task Execution Stream</span>
               </div>
-              <span className="text-xs text-[#00ff66]">
+              <span className="text-xs bw-text font-semibold">
                 {isRunning ? 'STATUS: EXECUTING TASKS...' : 'READY'}
               </span>
             </div>
 
-            <pre className="p-5 rounded-2xl liquid-terminal text-[#00ff66] text-xs font-mono h-96 overflow-y-auto whitespace-pre-wrap leading-relaxed select-text">
+            <pre className="p-5 rounded-lg bw-terminal text-xs font-mono h-96 overflow-y-auto whitespace-pre-wrap leading-relaxed select-text">
               {executionLog ||
                 `# Select a playbook and click 'Execute Ansible Playbook' to run configuration tasks.\n$ ansible-playbook playbooks/${selectedPlaybook} -e "deploy_env=${deployEnv} app_version=${appVersion}"\n\n# Verified Targets:\n# [1] app-blue       => 127.0.0.1:8001 (Flask v1.0.0)\n# [2] app-green      => 127.0.0.1:8002 (Flask v2.0.0)\n# [3] nginx-proxy    => 127.0.0.1:80   (Ingress Load Balancer)\n# [4] cloud-instance => 100.58.212.217 (AWS EC2 us-east-1)`}
             </pre>
@@ -357,28 +339,24 @@ export const AnsibleLivePanel: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 2: PLAYBOOK YAML VIEWER */}
+      {/* TAB 2: PLAYBOOK YAML */}
       {activeTab === 'playbook' && (
         <div className="space-y-4 font-mono">
-          <div className="flex items-center justify-between p-4 rounded-2xl liquid-glass">
+          <div className="flex items-center justify-between p-4 rounded-xl bw-panel">
             <div className="flex items-center gap-2">
-              <span className="text-xs text-emerald-200/70">Playbook:</span>
+              <span className="text-xs bw-text-secondary">Playbook:</span>
               <button
                 onClick={() => handleSelectViewPlaybook('cloud_deploy.yml')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  viewPlaybookFile === 'cloud_deploy.yml'
-                    ? 'liquid-btn-green'
-                    : 'liquid-btn-glass'
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                  viewPlaybookFile === 'cloud_deploy.yml' ? 'bw-btn-primary' : 'bw-btn-secondary'
                 }`}
               >
                 cloud_deploy.yml
               </button>
               <button
                 onClick={() => handleSelectViewPlaybook('site.yml')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  viewPlaybookFile === 'site.yml'
-                    ? 'liquid-btn-green'
-                    : 'liquid-btn-glass'
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                  viewPlaybookFile === 'site.yml' ? 'bw-btn-primary' : 'bw-btn-secondary'
                 }`}
               >
                 site.yml
@@ -387,42 +365,42 @@ export const AnsibleLivePanel: React.FC = () => {
 
             <button
               onClick={() => copyToClipboard(playbookContent)}
-              className="px-3.5 py-1.5 rounded-xl liquid-btn-glass text-xs flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-lg bw-btn-secondary text-xs flex items-center gap-1.5 cursor-pointer"
             >
-              {copiedPlaybook ? <Check className="w-3.5 h-3.5 text-[#00ff66]" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedPlaybook ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               {copiedPlaybook ? 'Copied' : 'Copy YAML'}
             </button>
           </div>
 
-          <pre className="p-6 rounded-3xl liquid-terminal text-[#00ff66] text-xs font-mono h-[520px] overflow-y-auto whitespace-pre-wrap leading-relaxed select-text">
+          <pre className="p-6 rounded-xl bw-terminal text-xs font-mono h-[520px] overflow-y-auto whitespace-pre-wrap leading-relaxed select-text">
             {playbookContent}
           </pre>
         </div>
       )}
 
-      {/* TAB 3: INVENTORY & PING SWEEP */}
+      {/* TAB 3: INVENTORY & PING */}
       {activeTab === 'inventory' && (
         <div className="space-y-4 font-mono">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl liquid-glass">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-xl bw-panel">
             <div>
-              <h3 className="text-sm font-bold text-white uppercase">Ansible Managed Node Inventory</h3>
-              <p className="text-xs text-emerald-200/70 font-sans mt-0.5">
-                Source: <code className="text-[#00ff66]">ansible/inventories/hosts.ini</code>
+              <h3 className="text-sm font-bold bw-text uppercase">Ansible Managed Node Inventory</h3>
+              <p className="text-xs bw-text-secondary font-sans mt-0.5">
+                Source: <code className="bw-text">ansible/inventories/hosts.ini</code>
               </p>
             </div>
             <button
               onClick={handlePingSweep}
               disabled={isPinging}
-              className="px-4 py-2 rounded-xl text-xs font-extrabold liquid-btn-green flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-lg text-xs font-bold bw-btn-primary flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isPinging ? 'animate-spin' : ''}`} />
               {isPinging ? 'Pinging Nodes...' : 'Run Ad-Hoc Ping (ansible all -m ping)'}
             </button>
           </div>
 
-          <div className="rounded-3xl liquid-glass overflow-hidden">
+          <div className="rounded-xl bw-panel overflow-hidden">
             <table className="w-full text-xs text-left">
-              <thead className="bg-white/[0.04] text-emerald-200/70 text-[10px] uppercase font-bold tracking-wider border-b border-[#00ff66]/15">
+              <thead className="bw-subtle bw-text-secondary text-[10px] uppercase font-bold tracking-wider border-b bw-border">
                 <tr>
                   <th className="py-3.5 px-5">Node / Host</th>
                   <th className="py-3.5 px-5">Group</th>
@@ -432,22 +410,22 @@ export const AnsibleLivePanel: React.FC = () => {
                   <th className="py-3.5 px-5">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#00ff66]/10 font-mono">
+              <tbody className="bw-divider-y font-mono">
                 {pingResults.map((node, i) => (
-                  <tr key={i} className="hover:bg-[#00ff66]/[0.05] transition-colors">
-                    <td className="py-3.5 px-5 font-bold text-white flex items-center gap-2.5">
-                      <span className="w-2 h-2 rounded-full bg-[#00ff66] shadow-[0_0_8px_#00ff66]" />
+                  <tr key={i} className="bw-row transition-colors">
+                    <td className="py-3.5 px-5 font-bold bw-text flex items-center gap-2.5">
+                      <span className="w-2 h-2 rounded-full bw-dot" />
                       {node.host}
                     </td>
-                    <td className="py-3.5 px-5 text-emerald-200/60">{node.group}</td>
-                    <td className="py-3.5 px-5 text-white font-mono">{node.ip}</td>
+                    <td className="py-3.5 px-5 bw-text-secondary">{node.group}</td>
+                    <td className="py-3.5 px-5 bw-text font-mono">{node.ip}</td>
                     <td className="py-3.5 px-5">
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] liquid-badge-green font-bold">
+                      <span className="px-2 py-0.5 rounded text-[10px] bw-badge-solid font-bold">
                         {node.ping.toUpperCase()}
                       </span>
                     </td>
-                    <td className="py-3.5 px-5 text-[#00ff66] font-bold">{node.latency_ms} ms</td>
-                    <td className="py-3.5 px-5 text-emerald-100/80">
+                    <td className="py-3.5 px-5 bw-text font-bold">{node.latency_ms} ms</td>
+                    <td className="py-3.5 px-5 bw-text-secondary">
                       {node.status} {node.note ? `(${node.note})` : ''}
                     </td>
                   </tr>
@@ -458,26 +436,26 @@ export const AnsibleLivePanel: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 4: ANSIBLE CONFIG */}
+      {/* TAB 4: CONFIG */}
       {activeTab === 'config' && (
         <div className="space-y-4 font-mono">
-          <div className="p-5 rounded-3xl liquid-glass flex items-center justify-between">
+          <div className="p-5 rounded-xl bw-panel flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-bold text-white uppercase">Engine Configuration (ansible.cfg)</h3>
-              <p className="text-xs text-emerald-200/70 font-sans mt-0.5">
+              <h3 className="text-sm font-bold bw-text uppercase">Engine Configuration (ansible.cfg)</h3>
+              <p className="text-xs bw-text-secondary font-sans mt-0.5">
                 Pipelining enabled, smart fact caching, yaml stdout callback
               </p>
             </div>
             <button
               onClick={() => copyToClipboard(configContent)}
-              className="px-3.5 py-1.5 rounded-xl liquid-btn-glass text-xs flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-lg bw-btn-secondary text-xs flex items-center gap-1.5 cursor-pointer"
             >
-              {copiedPlaybook ? <Check className="w-3.5 h-3.5 text-[#00ff66]" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedPlaybook ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               {copiedPlaybook ? 'Copied' : 'Copy Config'}
             </button>
           </div>
 
-          <pre className="p-6 rounded-3xl liquid-terminal text-emerald-100/85 text-xs font-mono h-[520px] overflow-y-auto whitespace-pre-wrap leading-relaxed select-text">
+          <pre className="p-6 rounded-xl bw-terminal text-xs font-mono h-[520px] overflow-y-auto whitespace-pre-wrap leading-relaxed select-text">
             {configContent || '# Loading ansible.cfg...'}
           </pre>
         </div>
