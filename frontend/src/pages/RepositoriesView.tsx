@@ -117,10 +117,10 @@ export const RepositoriesView: React.FC<RepositoriesViewProps> = ({
             rowHeight={200}
             gap={12}
             radius={20}
-            enableBorderGlow={true}
-            enableSpotlight={true}
+            enableBorderGlow={false}
+            enableSpotlight={false}
             spotlightRadius={300}
-            clickEffect={true}
+            clickEffect={false}
           >
             {/* Primary Repository Header Card (4x1) */}
             <MagicBentoCard

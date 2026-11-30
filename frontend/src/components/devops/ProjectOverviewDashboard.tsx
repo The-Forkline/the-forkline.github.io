@@ -341,16 +341,16 @@ export const ProjectOverviewDashboard: React.FC<ProjectOverviewDashboardProps> =
         </div>
       </div>
 
-      {/* MAGIC BENTO DASHBOARD GRID */}
+      {/* SOLID BENTO DASHBOARD GRID */}
       <MagicBento
         columns={4}
         rowHeight={200}
         gap={12}
         radius={20}
-        enableBorderGlow={true}
-        enableSpotlight={true}
+        enableBorderGlow={false}
+        enableSpotlight={false}
         spotlightRadius={300}
-        clickEffect={true}
+        clickEffect={false}
       >
         {/* HERO TELEMETRY CARD (3x2) */}
         <MagicBentoCard colSpan={3} rowSpan={2} className="p-6">

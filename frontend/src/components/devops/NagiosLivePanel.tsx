@@ -100,16 +100,16 @@ export const NagiosLivePanel: React.FC = () => {
         </div>
       </div>
 
-      {/* MagicBento Stats Dashboard */}
+      {/* Bento Stats Dashboard */}
       <MagicBento
         columns={4}
         rowHeight={200}
         gap={12}
         radius={20}
-        enableBorderGlow={true}
-        enableSpotlight={true}
+        enableBorderGlow={false}
+        enableSpotlight={false}
         spotlightRadius={300}
-        clickEffect={true}
+        clickEffect={false}
       >
         <MagicBentoCard colSpan={1} rowSpan={1} onClick={() => setActiveTab('table')} className="p-5 font-mono">
           <div className="flex items-center justify-between">
@@ -255,10 +255,10 @@ export const NagiosLivePanel: React.FC = () => {
                 rowHeight={200}
                 gap={12}
                 radius={20}
-                enableBorderGlow={true}
-                enableSpotlight={true}
+                enableBorderGlow={false}
+                enableSpotlight={false}
                 spotlightRadius={300}
-                clickEffect={true}
+                clickEffect={false}
               >
                 {(report?.checks || []).map((c, idx) => (
                   <MagicBentoCard
