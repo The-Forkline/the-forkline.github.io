@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import {
   ArrowRightLeft,
   AlertTriangle,
-  Bot,
   CheckCircle2
 } from 'lucide-react';
 
@@ -83,17 +82,6 @@ export const BlueGreenConsole: React.FC<BlueGreenConsoleProps> = ({ repoName = '
     }
   };
 
-  const handleAiSelfHealing = async () => {
-    try {
-      const res = await fetch('/api/ai/heal', { method: 'POST' });
-      const data = await res.json();
-      showToast(`AI Self-Healing: ${data.action_taken}`);
-      await fetchStatus();
-    } catch (e: any) {
-      showToast(`AI heal failed: ${e.message}`);
-    }
-  };
-
   const activeTarget = status?.active_target || 'blue';
   const isBlue = activeTarget === 'blue';
 
@@ -136,14 +124,6 @@ export const BlueGreenConsole: React.FC<BlueGreenConsoleProps> = ({ repoName = '
           >
             <ArrowRightLeft className="w-4 h-4" />
             {isSwitching ? 'Executing Cutover...' : `Switch to ${isBlue ? 'GREEN' : 'BLUE'}`}
-          </button>
-
-          <button
-            onClick={handleAiSelfHealing}
-            className="px-4 py-3 rounded-lg text-xs font-semibold bw-btn-secondary flex items-center gap-2 cursor-pointer"
-          >
-            <Bot className="w-4 h-4" />
-            AI Self-Healing
           </button>
         </div>
       </div>

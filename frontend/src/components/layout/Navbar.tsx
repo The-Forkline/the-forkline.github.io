@@ -7,7 +7,6 @@ import { isStaticPagesMode } from '../../services/pagesRuntime';
 import {
   Search,
   Plus,
-  MessageSquare,
   Bell,
   LogOut,
   Menu
@@ -162,18 +161,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <span>New Project</span>
         </BorderGlowButton>
 
-        {/* Utility Circular Icons (Small BorderGlow Buttons) */}
-        <BorderGlowButton
-          onClick={() => window.dispatchEvent(new CustomEvent('forkline:open-ai'))}
-          size="icon"
-          variant="secondary"
-          borderRadius={28}
-          title="Open AI Release Pilot"
-          aria-label="Open AI Release Pilot"
-        >
-          <MessageSquare className="w-4 h-4" />
-        </BorderGlowButton>
-
+        {/* Utility Circular Icon (Small BorderGlow Button) */}
         <BorderGlowButton
           onClick={() => onSelectTab?.('nagios')}
           size="icon"

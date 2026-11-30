@@ -8,7 +8,6 @@ import ProjectDevOpsView from './pages/ProjectDevOpsView';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import CreateProjectModal from './pages/CreateProjectModal';
-import DevOpsAiDrawer from './components/ai/DevOpsAiDrawer';
 
 export const App: React.FC = () => {
   const { user, isLoading } = useAuth();
@@ -137,8 +136,6 @@ export const App: React.FC = () => {
           )}
         </main>
       </div>
-
-      <DevOpsAiDrawer />
 
       <CreateProjectModal
         isOpen={isCreateModalOpen}

@@ -12,7 +12,6 @@ import {
   Layers,
   ArrowRightLeft,
   Code2,
-  HelpCircle,
   PanelLeftClose,
   PanelLeftOpen,
   ExternalLink,
@@ -74,11 +73,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       return id === 'repositories';
     }
     return currentTab === id;
-  };
-
-  const openAiAssistant = () => {
-    window.dispatchEvent(new CustomEvent('forkline:open-ai'));
-    onCloseMobile?.();
   };
 
   const liveHref = isStaticPagesMode() ? 'http://100.58.212.217' : 'http://localhost:80';
@@ -169,16 +163,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Bottom Controls + High-Contrast Cluster Card */}
       <div className="space-y-2.5 pt-4 border-t bw-border mt-4">
-        <button
-          type="button"
-          onClick={openAiAssistant}
-          className={`w-full flex items-center ${collapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3 py-2'
-            } rounded-xl text-xs font-medium bw-text-secondary bw-row cursor-pointer transition-colors`}
-        >
-          <HelpCircle className="w-4 h-4 shrink-0" />
-          {!collapsed && <span>Help &amp; AI Pilot</span>}
-        </button>
-
         <ThemeSwitchRow collapsed={collapsed} />
 
         {!collapsed && (
