@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { RefreshCw, ExternalLink, LayoutDashboard, ListFilter, Key, Activity, ShieldCheck, Clock, Radio } from 'lucide-react';
 import { isStaticPagesMode } from '../../services/pagesRuntime';
 import { MagicBento, MagicBentoCard } from '../ui/MagicBento';
+import { BorderGlowButton } from '../ui/BorderGlow';
 
 interface CheckItem {
   host: string;
@@ -80,22 +81,28 @@ export const NagiosLivePanel: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <button
+          <BorderGlowButton
             onClick={handleRecheck}
             disabled={isRechecking}
-            className="px-4 py-2 rounded-lg text-xs bw-btn-primary font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            size="md"
+            variant="primary"
+            borderRadius={28}
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRechecking ? 'animate-spin' : ''}`} />
             {isRechecking ? 'Scanning...' : 'Trigger Recheck'}
-          </button>
+          </BorderGlowButton>
 
           <a
             href={isStaticPagesMode() ? 'http://100.58.212.217:8089/nagios/' : 'http://localhost:8089'}
             target="_blank"
             rel="noreferrer"
-            className="px-4 py-2 rounded-lg text-xs font-semibold bw-btn-secondary flex items-center gap-1.5"
+            className="border-glow-btn px-4 py-2 rounded-full text-xs font-semibold bw-btn-secondary flex items-center gap-1.5"
+            style={{ '--card-bg': 'var(--bw-subtle)', '--border-radius': '28px', '--glow-padding': '24px' } as React.CSSProperties}
           >
-            Open Standalone <ExternalLink className="w-3.5 h-3.5" />
+            <span className="edge-light" />
+            <span className="relative z-10 inline-flex items-center gap-1.5">
+              Open Standalone <ExternalLink className="w-3.5 h-3.5" />
+            </span>
           </a>
         </div>
       </div>

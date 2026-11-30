@@ -254,7 +254,7 @@
 }
 
 /* ============================================================================
-   MagicBento Solid Bento Grid (Dark Purple Spotlight + Border Glow + Ripple)
+   MagicBento Grid Layout (Uses BorderGlow.css edge-light + bend tilt)
    ============================================================================ */
 .magic-bento-grid {
   position: relative;
@@ -277,229 +277,95 @@
   }
 }
 
-.magic-bento-spotlight {
-  position: absolute;
-  width: calc(var(--mb-spotlight-radius, 300px) * 2);
-  height: calc(var(--mb-spotlight-radius, 300px) * 2);
-  transform: translate(-50%, -50%);
-  border-radius: 9999px;
-  pointer-events: none;
-  z-index: 20;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-  background: radial-gradient(
-    circle,
-    rgba(var(--glow-rgb, 109, 40, 217), 0.18) 0%,
-    rgba(var(--glow-rgb, 109, 40, 217), 0.06) 40%,
-    transparent 70%
-  );
-}
-
 .magic-bento-card {
   position: relative;
   border-radius: var(--mb-radius, 20px);
   background-color: var(--bw-panel);
   border: 1px solid var(--bw-border);
-  overflow: hidden;
   padding: 20px;
   will-change: transform;
   transform-style: preserve-3d;
   transition: border-color 0.15s ease, background-color 0.15s ease;
-  --glow-x: 50%;
-  --glow-y: 50%;
-  --glow-intensity: 0;
-  --glow-radius: 300px;
 }
 
 .magic-bento-card:hover {
   border-color: var(--bw-border-strong);
 }
 
-.magic-bento-card-spotlight {
-  display: none;
-}
-
-.magic-bento-grid[data-spotlight="false"] .magic-bento-card-spotlight {
-  display: none;
-}
-
-.magic-bento-glow-enabled .magic-bento-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 2px;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 25;
-  background: radial-gradient(
-    var(--glow-radius, 300px) circle at var(--glow-x, 50%) var(--glow-y, 50%),
-    rgba(126, 34, 206, calc(var(--glow-intensity, 0) * 1)) 0%,
-    rgba(91, 33, 182, calc(var(--glow-intensity, 0) * 0.65)) 36%,
-    transparent 68%
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-}
-
-@keyframes magic-bento-ripple-anim {
-  0% {
-    transform: scale(0);
-    opacity: 0.65;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 0;
-  }
-}
-
-.magic-bento-ripple {
-  position: absolute;
-  border-radius: 9999px;
-  pointer-events: none;
-  z-index: 30;
-  background: radial-gradient(
-    circle,
-    rgba(var(--glow-rgb, 109, 40, 217), 0.48) 0%,
-    rgba(88, 28, 135, 0.22) 48%,
-    transparent 74%
-  );
-  animation: magic-bento-ripple-anim 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-/* ============================================================================
-   BorderGlow (Orbiting Dark-Purple Cursor Animation Around Big & Small Buttons)
-   ============================================================================ */
-@property --cursor-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes border-glow-spin {
-  from {
-    --cursor-angle: 0deg;
-  }
-  to {
-    --cursor-angle: 360deg;
-  }
-}
-
-.border-glow-card,
-.border-glow-btn,
-.bw-btn-primary,
-.bw-btn-secondary,
-.dash-accent-btn {
+/* Fallback BorderGlow conic mesh border on standard non-BorderGlowButton controls */
+.bw-btn-primary:not(.border-glow-btn),
+.bw-btn-secondary:not(.border-glow-btn),
+.dash-accent-btn:not(.border-glow-btn) {
   --edge-proximity: 0;
-  --cursor-angle: 0deg;
-  --cursor-x: 50%;
-  --cursor-y: 50%;
-  --glow-hsl: 270 75 40;
-  --glow-radius: 40px;
-  --glow-intensity: 1;
+  --cursor-angle: 45deg;
+  --edge-sensitivity: 15;
+  --color-sensitivity: 35;
   --cone-spread: 25;
-  --glow-c1: #4c1d95;
-  --glow-c2: #6d28d9;
-  --glow-c3: #7e22ce;
+  --fill-opacity: 0.45;
   isolation: isolate;
 }
 
-.border-glow-card,
-.border-glow-btn:not(.fixed):not(.sticky),
-.bw-btn-primary:not(.fixed):not(.sticky),
-.bw-btn-secondary:not(.fixed):not(.sticky),
-.dash-accent-btn:not(.fixed):not(.sticky) {
+.bw-btn-primary:not(.border-glow-btn):not(.fixed):not(.sticky),
+.bw-btn-secondary:not(.border-glow-btn):not(.fixed):not(.sticky),
+.dash-accent-btn:not(.border-glow-btn):not(.fixed):not(.sticky) {
   position: relative;
 }
 
-.border-glow-card {
-  border: 1px solid var(--bw-border);
-  overflow: visible;
-}
-
-.border-glow-inner {
-  position: relative;
-  z-index: 2;
-  border-radius: inherit;
-}
-
-/* Crisp 2px Orbiting Dark-Purple Edge Ring Following Cursor Angle */
-.border-glow-card::before,
-.border-glow-btn::before,
-.bw-btn-primary::before,
-.bw-btn-secondary::before,
-.dash-accent-btn::before {
+.bw-btn-primary:not(.border-glow-btn)::before,
+.bw-btn-secondary:not(.border-glow-btn)::before,
+.dash-accent-btn:not(.border-glow-btn)::before {
   content: "";
   position: absolute;
   inset: -1.5px;
   border-radius: inherit;
-  padding: 2px;
+  border: 1.5px solid transparent;
   pointer-events: none;
-  z-index: 3;
-  opacity: calc(var(--edge-proximity, 0) * var(--glow-intensity, 1));
-  transition: opacity 0.14s ease-out;
+  z-index: 1;
   background:
+    linear-gradient(var(--bw-subtle, #050308) 0 100%) padding-box,
+    var(--gradient-one, radial-gradient(at 80% 55%, #6d28d9 0px, transparent 50%)) border-box,
+    var(--gradient-two, radial-gradient(at 69% 34%, #7e22ce 0px, transparent 50%)) border-box,
+    var(--gradient-base, linear-gradient(#6d28d9 0 100%)) border-box;
+  opacity: clamp(0, calc((var(--edge-proximity) - var(--color-sensitivity)) / (100 - var(--color-sensitivity))), 1);
+  transition: opacity 0.2s ease-out;
+  -webkit-mask-image:
     conic-gradient(
-      from calc(var(--cursor-angle, 0deg) - calc(var(--cone-spread, 25) * 1.45deg)) at center,
-      transparent 0deg,
-      var(--glow-c1, #4c1d95) calc(var(--cone-spread, 25) * 0.5deg),
-      var(--glow-c2, #6d28d9) calc(var(--cone-spread, 25) * 1.45deg),
-      var(--glow-c3, #7e22ce) calc(var(--cone-spread, 25) * 2.4deg),
-      transparent calc(var(--cone-spread, 25) * 3deg),
-      transparent 360deg
+      from var(--cursor-angle) at center,
+      black calc(var(--cone-spread) * 1%),
+      transparent calc((var(--cone-spread) + 15) * 1%),
+      transparent calc((100 - var(--cone-spread) - 15) * 1%),
+      black calc((100 - var(--cone-spread)) * 1%)
     );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
+  mask-image:
+    conic-gradient(
+      from var(--cursor-angle) at center,
+      black calc(var(--cone-spread) * 1%),
+      transparent calc((var(--cone-spread) + 15) * 1%),
+      transparent calc((100 - var(--cone-spread) - 15) * 1%),
+      black calc((100 - var(--cone-spread)) * 1%)
+    );
 }
 
-/* Dark Purple Outer Perimeter Glow Following Cursor Angle */
-.border-glow-card::after,
-.border-glow-btn::after,
-.bw-btn-primary::after,
-.bw-btn-secondary::after,
-.dash-accent-btn::after {
+.bw-btn-primary:not(.border-glow-btn)::after,
+.bw-btn-secondary:not(.border-glow-btn)::after,
+.dash-accent-btn:not(.border-glow-btn)::after {
   content: "";
   position: absolute;
-  inset: -7px;
+  inset: -2px;
   border-radius: inherit;
-  padding: 8px;
   pointer-events: none;
   z-index: -1;
-  opacity: calc(var(--edge-proximity, 0) * var(--glow-intensity, 1) * 0.95);
-  transition: opacity 0.16s ease-out;
-  filter: blur(calc(var(--glow-radius, 40px) * 0.24));
-  background:
+  -webkit-mask-image:
     conic-gradient(
-      from calc(var(--cursor-angle, 0deg) - calc(var(--cone-spread, 25) * 1.6deg)) at center,
-      transparent 0deg,
-      var(--glow-c1, #4c1d95) calc(var(--cone-spread, 25) * 0.6deg),
-      hsl(var(--glow-hsl, 270 75 40) / 0.95) calc(var(--cone-spread, 25) * 1.5deg),
-      var(--glow-c2, #6d28d9) calc(var(--cone-spread, 25) * 2.2deg),
-      var(--glow-c3, #7e22ce) calc(var(--cone-spread, 25) * 2.75deg),
-      transparent calc(var(--cone-spread, 25) * 3.3deg),
-      transparent 360deg
+      from var(--cursor-angle) at center, black 2.5%, transparent 12%, transparent 88%, black 97.5%
     );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-}
-
-.border-glow-btn:disabled::before,
-.border-glow-btn:disabled::after,
-.bw-btn-primary:disabled::before,
-.bw-btn-primary:disabled::after,
-.bw-btn-secondary:disabled::before,
-.bw-btn-secondary:disabled::after,
-.dash-accent-btn:disabled::before,
-.dash-accent-btn:disabled::after {
-  opacity: 0 !important;
-}
-
-.border-glow-animated {
-  animation: border-glow-spin 4s linear infinite;
-  --edge-proximity: 0.9;
+  mask-image:
+    conic-gradient(
+      from var(--cursor-angle) at center, black 2.5%, transparent 12%, transparent 88%, black 97.5%
+    );
+  box-shadow:
+    0 0 8px 0 var(--glow-color-50, hsl(270deg 75% 58% / 50%)),
+    0 0 18px 2px var(--glow-color-30, hsl(270deg 75% 58% / 30%));
+  opacity: clamp(0, calc((var(--edge-proximity) - var(--edge-sensitivity)) / (100 - var(--edge-sensitivity))), 1);
+  transition: opacity 0.2s ease-out;
 }

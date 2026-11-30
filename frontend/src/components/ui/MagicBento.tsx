@@ -1,4 +1,10 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
+import {
+  buildGlowVars,
+  buildGradientVars,
+  computeCanonicalEdgeAndAngle,
+  DEFAULT_BORDER_GLOW_CONFIG
+} from './BorderGlow';
 
 export interface MagicBentoProps {
   columns?: number;
@@ -11,6 +17,7 @@ export interface MagicBentoProps {
   spotlightRadius?: number;
   clickEffect?: boolean;
   glowColor?: string;
+  colors?: string[];
   className?: string;
   children?: React.ReactNode;
 }
@@ -60,12 +67,12 @@ export const MagicBentoCard: React.FC<MagicBentoCardProps> = ({
       data-magic-card="true"
       onClick={onClick}
       style={style}
-      className={`magic-bento-card ${COL_SPAN_CLASS[colSpan] || 'col-span-1'} ${
+      className={`magic-bento-card border-glow-card ${COL_SPAN_CLASS[colSpan] || 'col-span-1'} ${
         ROW_SPAN_CLASS[rowSpan] || 'row-span-1'
       } ${onClick ? 'cursor-pointer' : ''} ${className}`}
     >
-      <div className="magic-bento-card-spotlight" aria-hidden="true" />
-      <div className="relative z-10 h-full flex flex-col justify-between">{children}</div>
+      <span className="edge-light" />
+      <div className="border-glow-inner justify-between">{children}</div>
     </div>
   );
 };
@@ -80,12 +87,15 @@ export const MagicBento: React.FC<MagicBentoProps> = ({
   enableTilt = true,
   spotlightRadius = 300,
   clickEffect = false,
-  glowColor = '126, 34, 206',
+  glowColor = DEFAULT_BORDER_GLOW_CONFIG.glowColor,
+  colors = DEFAULT_BORDER_GLOW_CONFIG.colors,
   className = '',
   children
 }) => {
   const gridRef = useRef<HTMLDivElement>(null);
-  const spotlightRef = useRef<HTMLDivElement>(null);
+
+  const glowVars = useMemo(() => buildGlowVars(glowColor, 1.0), [glowColor]);
+  const gradVars = useMemo(() => buildGradientVars(colors), [colors]);
 
   useEffect(() => {
     const grid = gridRef.current;
@@ -146,23 +156,18 @@ export const MagicBento: React.FC<MagicBentoProps> = ({
         }
       });
 
-      if (anyMoving) {
-        rafId = window.requestAnimationFrame(tickTilt);
-      } else {
-        rafId = null;
-      }
+      rafId = anyMoving ? window.requestAnimationFrame(tickTilt) : null;
     };
 
     const scheduleTilt = () => {
-      if (rafId === null) {
-        rafId = window.requestAnimationFrame(tickTilt);
-      }
+      if (rafId === null) rafId = window.requestAnimationFrame(tickTilt);
     };
 
     const resetCards = () => {
       const cards = grid.querySelectorAll<HTMLElement>('[data-magic-card="true"]');
       cards.forEach((card) => {
-        card.style.setProperty('--glow-intensity', '0');
+        card.style.setProperty('--edge-proximity', '0');
+        card.classList.remove('sweep-active');
         const st = tiltStates.get(card);
         if (st) {
           st.targetRx = 0;
@@ -172,36 +177,19 @@ export const MagicBento: React.FC<MagicBentoProps> = ({
           scheduleTilt();
         }
       });
-      if (spotlightRef.current) {
-        spotlightRef.current.style.opacity = '0';
-      }
     };
 
     const handlePointerMove = (e: PointerEvent) => {
-      const rect = grid.getBoundingClientRect();
       const pointerX = e.clientX;
       const pointerY = e.clientY;
-
-      if (enableSpotlight && spotlightRef.current) {
-        spotlightRef.current.style.opacity = '1';
-        spotlightRef.current.style.left = `${pointerX - rect.left}px`;
-        spotlightRef.current.style.top = `${pointerY - rect.top}px`;
-      }
-
       const cards = grid.querySelectorAll<HTMLElement>('[data-magic-card="true"]');
-      const proximity = spotlightRadius * 0.5;
-      const fadeDistance = spotlightRadius * 0.9;
+      const outerReach = spotlightRadius * 0.45;
 
       cards.forEach((card) => {
         const cRect = card.getBoundingClientRect();
         const relX = ((pointerX - cRect.left) / Math.max(cRect.width, 1)) * 100;
         const relY = ((pointerY - cRect.top) / Math.max(cRect.height, 1)) * 100;
 
-        card.style.setProperty('--glow-x', `${relX.toFixed(2)}%`);
-        card.style.setProperty('--glow-y', `${relY.toFixed(2)}%`);
-        card.style.setProperty('--glow-radius', `${spotlightRadius}px`);
-
-        // Pointer-driven 3D bend/tilt effect when cursor hovers over this card
         if (enableTilt) {
           const inside =
             pointerX >= cRect.left &&
@@ -233,22 +221,24 @@ export const MagicBento: React.FC<MagicBentoProps> = ({
         }
 
         if (!enableBorderGlow) {
-          card.style.setProperty('--glow-intensity', '0');
+          card.style.setProperty('--edge-proximity', '0');
+          card.classList.remove('sweep-active');
           return;
         }
 
-        const dx = Math.max(cRect.left - pointerX, 0, pointerX - cRect.right);
-        const dy = Math.max(cRect.top - pointerY, 0, pointerY - cRect.bottom);
-        const distance = Math.hypot(dx, dy);
-
-        let intensity = 0;
-        if (distance <= proximity) {
-          intensity = 1;
-        } else if (distance <= fadeDistance) {
-          intensity = (fadeDistance - distance) / Math.max(fadeDistance - proximity, 1);
+        const { edgePct, angleDeg } = computeCanonicalEdgeAndAngle(
+          card,
+          pointerX,
+          pointerY,
+          outerReach
+        );
+        card.style.setProperty('--edge-proximity', `${edgePct.toFixed(3)}`);
+        card.style.setProperty('--cursor-angle', `${angleDeg.toFixed(3)}deg`);
+        if (edgePct > 2) {
+          card.classList.add('sweep-active');
+        } else {
+          card.classList.remove('sweep-active');
         }
-
-        card.style.setProperty('--glow-intensity', intensity.toFixed(3));
       });
     };
 
@@ -275,7 +265,6 @@ export const MagicBento: React.FC<MagicBentoProps> = ({
       ripple.style.height = `${maxDist * 2}px`;
       ripple.style.left = `${x - maxDist}px`;
       ripple.style.top = `${y - maxDist}px`;
-      ripple.style.setProperty('--glow-rgb', glowColor);
       card.appendChild(ripple);
 
       window.setTimeout(() => {
@@ -293,7 +282,7 @@ export const MagicBento: React.FC<MagicBentoProps> = ({
       grid.removeEventListener('click', handleClick);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
-  }, [enableBorderGlow, enableSpotlight, enableTilt, spotlightRadius, clickEffect, glowColor]);
+  }, [enableBorderGlow, enableSpotlight, enableTilt, spotlightRadius, clickEffect]);
 
   return (
     <div
@@ -307,17 +296,19 @@ export const MagicBento: React.FC<MagicBentoProps> = ({
           '--mb-row-height': `${rowHeight}px`,
           '--mb-gap': `${gap}px`,
           '--mb-radius': `${radius}px`,
-          '--mb-spotlight-radius': `${spotlightRadius}px`,
-          '--glow-rgb': glowColor
+          '--card-bg': 'var(--bw-panel)',
+          '--edge-sensitivity': 25,
+          '--color-sensitivity': 45,
+          '--border-radius': `${radius}px`,
+          '--glow-padding': '36px',
+          '--cone-spread': 25,
+          '--fill-opacity': 0.42,
+          ...glowVars,
+          ...gradVars
         } as React.CSSProperties
       }
-      className={`magic-bento-grid ${
-        enableBorderGlow ? 'magic-bento-glow-enabled' : ''
-      } ${className}`}
+      className={`magic-bento-grid ${className}`}
     >
-      {enableSpotlight && (
-        <div ref={spotlightRef} className="magic-bento-spotlight" aria-hidden="true" />
-      )}
       {children}
     </div>
   );

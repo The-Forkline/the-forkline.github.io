@@ -199,11 +199,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 href={liveHref}
                 target="_blank"
                 rel="noreferrer"
-                data-border-glow="true"
                 className="border-glow-btn dash-accent-btn w-full py-2 px-3 rounded-full text-xs font-bold flex items-center justify-center gap-1.5"
+                style={{ '--card-bg': '#4c1d95', '--border-radius': '28px', '--glow-padding': '24px' } as React.CSSProperties}
               >
-                <span>Open Live :80</span>
-                <ExternalLink className="w-3 h-3" />
+                <span className="edge-light" />
+                <span className="relative z-10 inline-flex items-center gap-1.5">
+                  <span>Open Live :80</span>
+                  <ExternalLink className="w-3 h-3" />
+                </span>
               </a>
             </div>
           </BorderGlow>
