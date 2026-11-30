@@ -139,7 +139,7 @@ export const RepositoriesView: React.FC<RepositoriesViewProps> = ({
                     <div>
                       <div className="flex flex-wrap items-center gap-2.5">
                         <h2 className="text-lg font-bold bw-text">{p.name}</h2>
-                        <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#4c1d95] border border-[#6d28d9] text-white font-bold uppercase tracking-wider">
+                        <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#10b981]/12 border border-[#10b981]/25 text-[#34d399] font-bold uppercase tracking-wider">
                           PRODUCTION
                         </span>
                       </div>
@@ -219,7 +219,7 @@ export const RepositoriesView: React.FC<RepositoriesViewProps> = ({
                 value: '8 / 8 Hosts UP',
                 sub: 'Port :8089 Probing',
                 icon: ShieldCheck,
-                color: '#7e22ce'
+                color: '#10b981'
               },
               {
                 tab: 'aws-terraform',
@@ -227,7 +227,7 @@ export const RepositoriesView: React.FC<RepositoriesViewProps> = ({
                 value: '100.58.212.217',
                 sub: 'us-east-1 Compute',
                 icon: Server,
-                color: '#6d28d9'
+                color: '#fbbf24'
               },
               {
                 tab: 'terraform-iac',
@@ -235,7 +235,7 @@ export const RepositoriesView: React.FC<RepositoriesViewProps> = ({
                 value: '40 Resources',
                 sub: 'HCL State Synced',
                 icon: Cloud,
-                color: '#7e22ce'
+                color: '#ffffff'
               },
               {
                 tab: 'ansible',
@@ -243,7 +243,7 @@ export const RepositoriesView: React.FC<RepositoriesViewProps> = ({
                 value: 'v2.16.4 Ready',
                 sub: '2 Playbooks Loaded',
                 icon: Terminal,
-                color: '#6d28d9'
+                color: '#ef4444'
               }
             ].map((stat) => {
               const Icon = stat.icon;

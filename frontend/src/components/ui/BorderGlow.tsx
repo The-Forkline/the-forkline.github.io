@@ -37,15 +37,15 @@ export interface BorderGlowButtonProps
 
 export const DEFAULT_BORDER_GLOW_CONFIG = {
   edgeSensitivity: 30,
-  glowColor: '270 75 58',
-  backgroundColor: '#000000',
+  glowColor: '42 96 60',
+  backgroundColor: '#0a0a0d',
   borderRadius: 28,
-  glowRadius: 36,
+  glowRadius: 38,
   glowIntensity: 1.0,
-  coneSpread: 25,
+  coneSpread: 28,
   animated: false,
-  colors: ['#6d28d9', '#7e22ce', '#9333ea'],
-  fillOpacity: 0.45
+  colors: ['#ffffff', '#fbbf24', '#ef4444'],
+  fillOpacity: 0.42
 };
 
 export function parseHSL(hslStr: string) {
@@ -85,10 +85,10 @@ const COLOR_MAP = [0, 1, 2, 0, 1, 2, 1];
 export function buildGradientVars(colors: string[]): Record<string, string> {
   const vars: Record<string, string> = {};
   for (let i = 0; i < 7; i++) {
-    const c = colors[Math.min(COLOR_MAP[i], colors.length - 1)] || '#6d28d9';
-    vars[GRADIENT_KEYS[i]] = `radial-gradient(at ${GRADIENT_POSITIONS[i]}, ${c} 0px, transparent 50%)`;
+    const c = colors[Math.min(COLOR_MAP[i], colors.length - 1)] || '#fbbf24';
+    vars[GRADIENT_KEYS[i]] = `radial-gradient(at ${GRADIENT_POSITIONS[i]}, ${c} 0px, transparent 52%)`;
   }
-  vars['--gradient-base'] = `linear-gradient(${colors[0] || '#6d28d9'} 0 100%)`;
+  vars['--gradient-base'] = `linear-gradient(${colors[1] || colors[0] || '#fbbf24'} 0 100%)`;
   return vars;
 }
 
@@ -473,9 +473,9 @@ export const BorderGlowButton: React.FC<BorderGlowButtonProps> = ({
   const variantBg =
     backgroundColor ||
     (variant === 'accent' || variant === 'primary'
-      ? '#4c1d95'
+      ? 'var(--bw-primary-bg)'
       : variant === 'contrast'
-      ? '#000000'
+      ? 'var(--bw-panel)'
       : 'var(--bw-subtle)');
 
   const variantClass = {

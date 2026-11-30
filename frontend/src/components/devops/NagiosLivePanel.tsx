@@ -122,7 +122,7 @@ export const NagiosLivePanel: React.FC = () => {
         <MagicBentoCard colSpan={1} rowSpan={1} onClick={() => setActiveTab('table')} className="p-5 font-mono">
           <div className="flex items-center justify-between">
             <div className="w-9 h-9 rounded-xl bw-subtle flex items-center justify-center">
-              <ShieldCheck className="w-4 h-4 text-[#7e22ce]" />
+              <ShieldCheck className="w-4 h-4 text-[#ffffff]" />
             </div>
             <span className="text-[10px] px-2 py-0.5 rounded-full bw-badge font-bold">NODES</span>
           </div>
@@ -141,9 +141,9 @@ export const NagiosLivePanel: React.FC = () => {
         <MagicBentoCard colSpan={1} rowSpan={1} onClick={handleRecheck} className="p-5 font-mono">
           <div className="flex items-center justify-between">
             <div className="w-9 h-9 rounded-xl bw-subtle flex items-center justify-center">
-              <Activity className="w-4 h-4 text-[#7e22ce]" />
+              <Activity className="w-4 h-4 text-[#10b981]" />
             </div>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#4c1d95] border border-[#6d28d9] text-white font-bold">
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#10b981]/12 border border-[#10b981]/25 text-[#34d399] font-bold">
               HEALTHY
             </span>
           </div>
@@ -162,7 +162,7 @@ export const NagiosLivePanel: React.FC = () => {
         <MagicBentoCard colSpan={1} rowSpan={1} onClick={() => setActiveTab('dashboard')} className="p-5 font-mono">
           <div className="flex items-center justify-between">
             <div className="w-9 h-9 rounded-xl bw-subtle flex items-center justify-center">
-              <Clock className="w-4 h-4 text-[#6d28d9]" />
+              <Clock className="w-4 h-4 text-[#fbbf24]" />
             </div>
             <span className="text-[10px] px-2 py-0.5 rounded-full bw-badge font-bold">LATENCY</span>
           </div>
@@ -181,7 +181,7 @@ export const NagiosLivePanel: React.FC = () => {
         <MagicBentoCard colSpan={1} rowSpan={1} onClick={() => setActiveTab('info')} className="p-5 font-mono">
           <div className="flex items-center justify-between">
             <div className="w-9 h-9 rounded-xl bw-subtle flex items-center justify-center">
-              <Radio className="w-4 h-4 text-[#7e22ce]" />
+              <Radio className="w-4 h-4 text-[#ef4444]" />
             </div>
             <span className="text-[10px] px-2 py-0.5 rounded-full bw-badge font-bold">DAEMON</span>
           </div>
@@ -278,8 +278,8 @@ export const NagiosLivePanel: React.FC = () => {
                     className="p-5 text-xs"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#7e22ce]" />
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#4c1d95] border border-[#6d28d9] text-white text-[10px] font-bold">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#10b981]" />
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#10b981]/12 border border-[#10b981]/25 text-[#34d399] text-[10px] font-bold">
                         {c.status}
                       </span>
                     </div>
@@ -332,7 +332,7 @@ export const NagiosLivePanel: React.FC = () => {
                     </td>
                     <td className="py-3.5 px-5 bw-text-secondary text-[11px]">{item.url}</td>
                     <td className="py-3.5 px-5">
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${isUp ? 'bg-[#4c1d95] border border-[#6d28d9] text-white' : 'bg-[#1f1136] text-white/70 border border-[#3b1d6a]'}`}>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${isUp ? 'bg-[#10b981]/12 border border-[#10b981]/25 text-[#34d399]' : 'bg-[#ef4444]/15 text-[#f87171] border border-[#ef4444]/30'}`}>
                         {item.status}
                       </span>
                     </td>

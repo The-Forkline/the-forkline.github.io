@@ -256,10 +256,10 @@ export const ProjectOverviewDashboard: React.FC<ProjectOverviewDashboardProps> =
 
   const totalUnits = 40 + totalHosts + dockerCount + 8;
   const ringData = [
-    { label: 'Terraform AWS', count: 40, radius: 66, pct: 0.78, color: '#7e22ce', tab: 'terraform-iac' },
-    { label: 'Docker Containers', count: dockerCount, radius: 52, pct: 0.64, color: '#6d28d9', tab: 'docker' },
-    { label: 'Nagios Hosts', count: totalHosts, radius: 38, pct: hostsUp / Math.max(totalHosts, 1), color: '#5b21b6', tab: 'nagios' },
-    { label: 'Prom & Ansible', count: 8, radius: 24, pct: 0.85, color: '#4c1d95', tab: 'ansible' }
+    { label: 'Terraform AWS', count: 40, radius: 66, pct: 0.78, color: '#ffffff', tab: 'terraform-iac' },
+    { label: 'Docker Containers', count: dockerCount, radius: 52, pct: 0.64, color: '#fbbf24', tab: 'docker' },
+    { label: 'Nagios Hosts', count: totalHosts, radius: 38, pct: hostsUp / Math.max(totalHosts, 1), color: '#10b981', tab: 'nagios' },
+    { label: 'Prom & Ansible', count: 8, radius: 24, pct: 0.85, color: '#ef4444', tab: 'ansible' }
   ];
 
   const tableRows = useMemo(() => {
@@ -302,7 +302,7 @@ export const ProjectOverviewDashboard: React.FC<ProjectOverviewDashboardProps> =
               {project.name}
             </h1>
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bw-badge flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#7e22ce]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#10b981]" />
               {activeTarget.toUpperCase()} :80 LIVE
             </span>
           </div>
@@ -317,7 +317,7 @@ export const ProjectOverviewDashboard: React.FC<ProjectOverviewDashboardProps> =
                 onClick={() => setTimeframe(period)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-medium capitalize transition-colors cursor-pointer ${
                   timeframe === period
-                    ? 'bg-[#4c1d95] text-white font-semibold'
+                    ? 'bg-white text-[#09090b] font-semibold'
                     : 'bw-text-secondary hover:bw-text'
                 }`}
               >
@@ -415,7 +415,7 @@ export const ProjectOverviewDashboard: React.FC<ProjectOverviewDashboardProps> =
                 <span className="text-3xl sm:text-[40px] font-extrabold tracking-tight tabular-nums bw-text leading-none">
                   {heroKpi}
                 </span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-white bg-[#4c1d95] border border-[#6d28d9] px-2.5 py-1 rounded-full">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#fbbf24] bg-[#fbbf24]/10 border border-[#fbbf24]/25 px-2.5 py-1 rounded-full">
                   {currentSeries.up ? (
                     <TrendingUp className="w-3 h-3" />
                   ) : (
@@ -446,12 +446,12 @@ export const ProjectOverviewDashboard: React.FC<ProjectOverviewDashboardProps> =
 
                 {chartType === 'spline' ? (
                   <>
-                    <path d={areaPath} fill="#3b1d6a" fillOpacity="0.22" />
+                    <path d={areaPath} fill="#fbbf24" fillOpacity="0.11" />
                     <path
                       d={linePath}
                       fill="none"
-                      stroke="#7e22ce"
-                      strokeWidth="2.8"
+                      stroke="#fbbf24"
+                      strokeWidth="2.5"
                       strokeLinecap="round"
                     />
                   </>
@@ -488,13 +488,13 @@ export const ProjectOverviewDashboard: React.FC<ProjectOverviewDashboardProps> =
                       <circle cx={pt.x} cy={pt.y} r="16" fill="transparent" />
                       {isActive && (
                         <>
-                          <circle cx={pt.x} cy={pt.y} r="9" fill="#6d28d9" fillOpacity="0.35" />
+                          <circle cx={pt.x} cy={pt.y} r="9" fill="#fbbf24" fillOpacity="0.24" />
                           <circle
                             cx={pt.x}
                             cy={pt.y}
                             r="4.5"
                             fill="#ffffff"
-                            stroke="#6d28d9"
+                            stroke="#ef4444"
                             strokeWidth="2.5"
                           />
                         </>
@@ -573,9 +573,9 @@ export const ProjectOverviewDashboard: React.FC<ProjectOverviewDashboardProps> =
                 </span>
                 <div className="flex items-center gap-1.5">
                   {stat.up ? (
-                    <TrendingUp className="w-3.5 h-3.5 text-[#7e22ce] shrink-0" />
+                    <TrendingUp className="w-3.5 h-3.5 text-[#10b981] shrink-0" />
                   ) : (
-                    <TrendingDown className="w-3.5 h-3.5 text-white/60 shrink-0" />
+                    <TrendingDown className="w-3.5 h-3.5 text-[#ef4444] shrink-0" />
                   )}
                   <span className="text-sm sm:text-base font-bold tabular-nums bw-text">
                     {stat.val}
@@ -595,9 +595,9 @@ export const ProjectOverviewDashboard: React.FC<ProjectOverviewDashboardProps> =
         >
           <div className="flex items-center justify-between">
             <div className="w-9 h-9 rounded-xl bw-subtle flex items-center justify-center">
-              <ArrowRightLeft className="w-4 h-4 text-[#7e22ce]" />
+              <ArrowRightLeft className="w-4 h-4 text-[#fbbf24]" />
             </div>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#4c1d95] border border-[#6d28d9] text-white font-bold">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#10b981]/12 border border-[#10b981]/30 text-[#34d399] font-bold">
               PORT :80
             </span>
           </div>
@@ -627,7 +627,7 @@ export const ProjectOverviewDashboard: React.FC<ProjectOverviewDashboardProps> =
         >
           <div className="flex items-center justify-between">
             <div className="w-9 h-9 rounded-xl bw-subtle flex items-center justify-center">
-              <Server className="w-4 h-4 text-[#7e22ce]" />
+              <Server className="w-4 h-4 text-white" />
             </div>
             <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bw-badge font-semibold">
               us-east-1
@@ -669,7 +669,7 @@ export const ProjectOverviewDashboard: React.FC<ProjectOverviewDashboardProps> =
                 <span className="text-xs bw-text-secondary block">Total Managed Stack</span>
                 <div className="flex items-center gap-2 mt-1">
                   <span className="text-4xl font-extrabold bw-text tabular-nums">{totalUnits}</span>
-                  <TrendingUp className="w-4 h-4 text-[#7e22ce]" />
+                  <TrendingUp className="w-4 h-4 text-[#fbbf24]" />
                 </div>
               </div>
 
@@ -775,8 +775,8 @@ export const ProjectOverviewDashboard: React.FC<ProjectOverviewDashboardProps> =
                       <span
                         className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide ${
                           row.healthy
-                            ? 'bg-[#4c1d95] text-white border border-[#6d28d9]'
-                            : 'bg-[#1f1136] text-white/70 border border-[#3b1d6a]'
+                            ? 'bg-[#10b981]/12 text-[#34d399] border border-[#10b981]/25'
+                            : 'bg-[#ef4444]/15 text-[#f87171] border border-[#ef4444]/30'
                         }`}
                       >
                         {row.status}
@@ -801,7 +801,7 @@ export const ProjectOverviewDashboard: React.FC<ProjectOverviewDashboardProps> =
             sub: 'Port :8089 Prober',
             badge: 'ACTIVE',
             icon: ShieldCheck,
-            color: '#7e22ce'
+            color: '#10b981'
           },
           {
             id: 'jenkins',
@@ -810,7 +810,7 @@ export const ProjectOverviewDashboard: React.FC<ProjectOverviewDashboardProps> =
             sub: 'Port :8085 Runner',
             badge: 'CI/CD',
             icon: PlaySquare,
-            color: '#6d28d9'
+            color: '#fbbf24'
           },
           {
             id: 'ansible',
@@ -819,7 +819,7 @@ export const ProjectOverviewDashboard: React.FC<ProjectOverviewDashboardProps> =
             sub: '2 Playbooks Loaded',
             badge: 'IAC',
             icon: Terminal,
-            color: '#7e22ce'
+            color: '#ffffff'
           },
           {
             id: 'prometheus',
@@ -828,7 +828,7 @@ export const ProjectOverviewDashboard: React.FC<ProjectOverviewDashboardProps> =
             sub: 'Port :9090 PromQL',
             badge: 'METRICS',
             icon: Layers,
-            color: '#6d28d9'
+            color: '#ef4444'
           }
         ].map((tile) => {
           const Icon = tile.icon;

@@ -149,13 +149,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           size="md"
           variant="accent"
           edgeSensitivity={30}
-          glowColor="270 75 40"
+          glowColor="42 96 60"
           borderRadius={28}
-          glowRadius={40}
+          glowRadius={38}
           glowIntensity={1.0}
-          coneSpread={25}
+          coneSpread={28}
           animated={false}
-          colors={['#4c1d95', '#6d28d9', '#7e22ce']}
+          colors={['#ffffff', '#fbbf24', '#ef4444']}
         >
           <Plus className="w-3.5 h-3.5" />
           <span>New Project</span>
@@ -172,7 +172,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           aria-label="Nagios Health Alerts"
         >
           <Bell className="w-4 h-4" />
-          <span className="absolute top-1.5 right-2 w-2 h-2 rounded-full bg-[#7e22ce]" />
+          <span className="absolute top-1.5 right-2 w-2 h-2 rounded-full bg-[#ef4444]" />
         </BorderGlowButton>
 
         <div className="md:hidden">

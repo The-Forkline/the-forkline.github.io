@@ -3,59 +3,59 @@
 @layer base {
   :root,
   html.light {
-    --bw-bg: #f6f4fb;
+    --bw-bg: #f4f4f6;
     --bw-panel: #ffffff;
-    --bw-subtle: #ede8f7;
+    --bw-subtle: #ececf0;
     --bw-nav: #ffffff;
-    --bw-hover: #e4dcf5;
-    --bw-terminal-bg: #09060f;
-    --bw-terminal-fg: #ffffff;
-    --bw-text: #09060f;
-    --bw-text-secondary: #3b2d54;
-    --bw-text-muted: #655585;
-    --bw-border: #d7cce8;
-    --bw-border-strong: #5b21b6;
-    --bw-primary-bg: #4c1d95;
+    --bw-hover: #e4e4ea;
+    --bw-terminal-bg: #0a0a0d;
+    --bw-terminal-fg: #f4f4f5;
+    --bw-text: #09090b;
+    --bw-text-secondary: #52525b;
+    --bw-text-muted: #71717a;
+    --bw-border: #e4e4ea;
+    --bw-border-strong: #a1a1aa;
+    --bw-primary-bg: #09090b;
     --bw-primary-fg: #ffffff;
-    --bw-overlay: rgba(246, 244, 251, 0.92);
-    --dash-accent: #4c1d95;
-    --dash-accent-hover: #5b21b6;
-    --dash-purple: #6d28d9;
-    --dash-violet: #7e22ce;
-    --dash-contrast-bg: #140b24;
+    --bw-overlay: rgba(244, 244, 246, 0.92);
+    --dash-accent: #09090b;
+    --dash-accent-hover: #18181b;
+    --dash-purple: #d97706;
+    --dash-violet: #f59e0b;
+    --dash-contrast-bg: #0a0a0d;
     --dash-contrast-fg: #ffffff;
-    --dash-contrast-muted: #d6cde8;
-    --dash-track: #e6dff5;
-    --dash-tooltip-bg: #140b24;
+    --dash-contrast-muted: #a1a1aa;
+    --dash-track: #e4e4ea;
+    --dash-tooltip-bg: #09090b;
     --dash-tooltip-fg: #ffffff;
   }
 
   html.dark {
     --bw-bg: #000000;
-    --bw-panel: #000000;
-    --bw-subtle: #050308;
-    --bw-nav: #000000;
-    --bw-hover: #140a24;
-    --bw-terminal-bg: #000000;
-    --bw-terminal-fg: #ffffff;
+    --bw-panel: #0a0a0d;
+    --bw-subtle: #111116;
+    --bw-nav: #050507;
+    --bw-hover: #181820;
+    --bw-terminal-bg: #030304;
+    --bw-terminal-fg: #f4f4f5;
     --bw-text: #ffffff;
-    --bw-text-secondary: #e2daf0;
-    --bw-text-muted: #9384b8;
-    --bw-border: #2e1654;
-    --bw-border-strong: #6d28d9;
-    --bw-primary-bg: #4c1d95;
-    --bw-primary-fg: #ffffff;
-    --bw-overlay: rgba(0, 0, 0, 0.94);
-    --dash-accent: #4c1d95;
-    --dash-accent-hover: #5b21b6;
-    --dash-purple: #6d28d9;
-    --dash-violet: #7e22ce;
-    --dash-contrast-bg: #000000;
+    --bw-text-secondary: #a1a1aa;
+    --bw-text-muted: #71717a;
+    --bw-border: #202028;
+    --bw-border-strong: #3f3f4a;
+    --bw-primary-bg: #ffffff;
+    --bw-primary-fg: #09090b;
+    --bw-overlay: rgba(0, 0, 0, 0.92);
+    --dash-accent: #ffffff;
+    --dash-accent-hover: #e4e4e7;
+    --dash-purple: #fbbf24;
+    --dash-violet: #f59e0b;
+    --dash-contrast-bg: #0c0c10;
     --dash-contrast-fg: #ffffff;
-    --dash-contrast-muted: #d6cde8;
-    --dash-track: #170d29;
-    --dash-tooltip-bg: #08040f;
-    --dash-tooltip-fg: #ffffff;
+    --dash-contrast-muted: #a1a1aa;
+    --dash-track: #1b1b22;
+    --dash-tooltip-bg: #ffffff;
+    --dash-tooltip-fg: #09090b;
   }
 
   body {
@@ -71,7 +71,7 @@
   }
 }
 
-/* Solid Scrollbar */
+/* Minimal Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -84,12 +84,10 @@
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--dash-purple);
+  background: var(--bw-text-muted);
 }
 
-/* ============================================================================
-   Solid Static Black Background + White Text + Dark Purple Surfaces
-   ============================================================================ */
+/* Minimal Piano Black Surfaces */
 .bw-page {
   background-color: var(--bw-bg);
   color: var(--bw-text);
@@ -135,31 +133,29 @@
 .bw-btn-primary {
   background-color: var(--bw-primary-bg);
   color: var(--bw-primary-fg);
-  border: 1px solid var(--bw-border-strong);
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  border: 1px solid var(--bw-primary-bg);
+  transition: opacity 0.15s ease;
 }
 
 .bw-btn-primary:hover:not(:disabled) {
-  background-color: var(--dash-accent-hover);
-  border-color: var(--dash-violet);
+  opacity: 0.92;
 }
 
 .dash-accent-btn {
   background-color: var(--dash-accent);
-  color: #ffffff;
-  border: 1px solid var(--dash-purple);
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  color: var(--bw-primary-fg);
+  border: 1px solid var(--dash-accent);
+  transition: background-color 0.15s ease, opacity 0.15s ease;
 }
 
 .dash-accent-btn:hover:not(:disabled) {
   background-color: var(--dash-accent-hover);
-  border-color: var(--dash-violet);
 }
 
 .dash-contrast-card {
   background-color: var(--dash-contrast-bg);
   color: var(--dash-contrast-fg);
-  border: 1px solid var(--bw-border-strong);
+  border: 1px solid var(--bw-border);
   border-radius: 18px;
 }
 
@@ -182,21 +178,21 @@
 }
 
 .bw-badge-solid {
-  background-color: var(--dash-accent);
-  color: #ffffff;
-  border: 1px solid var(--dash-purple);
+  background-color: var(--bw-primary-bg);
+  color: var(--bw-primary-fg);
+  border: 1px solid var(--bw-primary-bg);
 }
 
 .bw-input {
   background-color: var(--bw-subtle);
   color: var(--bw-text);
   border: 1px solid var(--bw-border);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.15s ease;
 }
 
 .bw-input:focus {
   outline: none;
-  border-color: var(--dash-violet);
+  border-color: #fbbf24;
 }
 
 .bw-terminal {
@@ -234,7 +230,7 @@
 }
 
 .bw-dot {
-  background-color: #7e22ce;
+  background-color: #10b981;
 }
 
 .bw-dot-muted {
@@ -254,7 +250,7 @@
 }
 
 /* ============================================================================
-   MagicBento Grid Layout (Uses BorderGlow.css edge-light + bend tilt)
+   MagicBento Grid Layout (BorderGlow.css shader + 3D tilt bend)
    ============================================================================ */
 .magic-bento-grid {
   position: relative;
@@ -292,7 +288,7 @@
   border-color: var(--bw-border-strong);
 }
 
-/* Fallback BorderGlow conic mesh border on standard non-BorderGlowButton controls */
+/* Fallback White-Gold-Red BorderGlow on standard non-BorderGlowButton buttons */
 .bw-btn-primary:not(.border-glow-btn),
 .bw-btn-secondary:not(.border-glow-btn),
 .dash-accent-btn:not(.border-glow-btn) {
@@ -300,8 +296,8 @@
   --cursor-angle: 45deg;
   --edge-sensitivity: 15;
   --color-sensitivity: 35;
-  --cone-spread: 25;
-  --fill-opacity: 0.45;
+  --cone-spread: 28;
+  --fill-opacity: 0.42;
   isolation: isolate;
 }
 
@@ -322,10 +318,11 @@
   pointer-events: none;
   z-index: 1;
   background:
-    linear-gradient(var(--bw-subtle, #050308) 0 100%) padding-box,
-    var(--gradient-one, radial-gradient(at 80% 55%, #6d28d9 0px, transparent 50%)) border-box,
-    var(--gradient-two, radial-gradient(at 69% 34%, #7e22ce 0px, transparent 50%)) border-box,
-    var(--gradient-base, linear-gradient(#6d28d9 0 100%)) border-box;
+    linear-gradient(var(--bw-subtle, #111116) 0 100%) padding-box,
+    var(--gradient-one, radial-gradient(at 80% 55%, #ffffff 0px, transparent 52%)) border-box,
+    var(--gradient-two, radial-gradient(at 69% 34%, #fbbf24 0px, transparent 52%)) border-box,
+    var(--gradient-three, radial-gradient(at 8% 6%, #ef4444 0px, transparent 52%)) border-box,
+    var(--gradient-base, linear-gradient(#fbbf24 0 100%)) border-box;
   opacity: clamp(0, calc((var(--edge-proximity) - var(--color-sensitivity)) / (100 - var(--color-sensitivity))), 1);
   transition: opacity 0.2s ease-out;
   -webkit-mask-image:
@@ -364,8 +361,9 @@
       from var(--cursor-angle) at center, black 2.5%, transparent 12%, transparent 88%, black 97.5%
     );
   box-shadow:
-    0 0 8px 0 var(--glow-color-50, hsl(270deg 75% 58% / 50%)),
-    0 0 18px 2px var(--glow-color-30, hsl(270deg 75% 58% / 30%));
+    0 0 4px 0 rgb(255 255 255 / 75%),
+    0 0 10px 0 hsl(43deg 96% 58% / 65%),
+    0 0 20px 2px hsl(3deg 84% 58% / 45%);
   opacity: clamp(0, calc((var(--edge-proximity) - var(--edge-sensitivity)) / (100 - var(--edge-sensitivity))), 1);
   transition: opacity 0.2s ease-out;
 }

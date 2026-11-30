@@ -584,28 +584,28 @@ class NagiosHandler(BaseHTTPRequestHandler):
 body {{ background: #000000; color: #ffffff; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; margin: 0; padding: 0; display: flex; height: 100vh; overflow: hidden; }}
 a {{ color: #ffffff; text-decoration: none; }}
 a:hover {{ text-decoration: underline; }}
-.sidebar {{ width: 220px; background: #000000; border-right: 1px solid #33195c; padding: 16px 12px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; flex-shrink: 0; }}
-.brand {{ font-family: monospace; font-size: 13px; font-weight: bold; color: #ffffff; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #33195c; padding-bottom: 12px; }}
-.brand span {{ color: #7e22ce; }}
+.sidebar {{ width: 220px; background: #050507; border-right: 1px solid #202028; padding: 16px 12px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; flex-shrink: 0; }}
+.brand {{ font-family: monospace; font-size: 13px; font-weight: bold; color: #ffffff; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #202028; padding-bottom: 12px; }}
+.brand span {{ color: #fbbf24; }}
 .nav-section {{ margin-top: 8px; }}
-.nav-title {{ font-size: 10px; font-weight: bold; text-transform: uppercase; color: #9384b8; letter-spacing: 0.08em; margin-bottom: 6px; font-family: monospace; }}
-.nav-item {{ padding: 6px 10px; border-radius: 10px; color: #e2daf0; cursor: pointer; display: flex; justify-content: space-between; font-size: 11px; border: 1px solid transparent; }}
-.nav-item:hover, .nav-item.active {{ background: #4c1d95; border-color: #6d28d9; color: #ffffff; font-weight: bold; }}
+.nav-title {{ font-size: 10px; font-weight: bold; text-transform: uppercase; color: #71717a; letter-spacing: 0.08em; margin-bottom: 6px; font-family: monospace; }}
+.nav-item {{ padding: 6px 10px; border-radius: 10px; color: #a1a1aa; cursor: pointer; display: flex; justify-content: space-between; font-size: 11px; border: 1px solid transparent; }}
+.nav-item:hover, .nav-item.active {{ background: #ffffff; border-color: #ffffff; color: #09090b; font-weight: bold; }}
 .main {{ flex: 1; overflow-y: auto; padding: 22px; background: #000000; }}
-.header {{ display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #33195c; padding-bottom: 14px; margin-bottom: 18px; }}
+.header {{ display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #202028; padding-bottom: 14px; margin-bottom: 18px; }}
 .title {{ font-size: 17px; font-weight: 800; color: #ffffff; font-family: monospace; }}
 .stats-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }}
-.stat-card {{ background: #000000; border: 1px solid #2e1654; border-radius: 14px; padding: 14px; font-family: monospace; }}
-.stat-card .label {{ font-size: 10px; color: #e2daf0; text-transform: uppercase; margin-bottom: 4px; }}
+.stat-card {{ background: #0a0a0d; border: 1px solid #202028; border-radius: 14px; padding: 14px; font-family: monospace; }}
+.stat-card .label {{ font-size: 10px; color: #a1a1aa; text-transform: uppercase; margin-bottom: 4px; }}
 .stat-card .val {{ font-size: 22px; font-weight: bold; color: #ffffff; }}
-table {{ width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 12px; font-family: monospace; font-size: 11px; background: #000000; border: 1px solid #2e1654; border-radius: 14px; overflow: hidden; }}
-th, td {{ padding: 10px 12px; border-bottom: 1px solid #2e1654; text-align: left; }}
-th {{ background: #050308; color: #ffffff; font-size: 10px; text-transform: uppercase; }}
-tr:hover {{ background: #1b102e; }}
-.ok {{ color: #ffffff; font-weight: bold; }}
-.crit {{ color: #d6cde8; font-weight: bold; }}
-.btn {{ background: #4c1d95; border: 1px solid #6d28d9; color: #ffffff; padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 11px; font-family: monospace; transition: all 0.2s ease; }}
-.btn:hover {{ border-color: #7e22ce; background: #5b21b6; box-shadow: 0 0 14px rgba(109, 40, 217, 0.55); }}
+table {{ width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 12px; font-family: monospace; font-size: 11px; background: #0a0a0d; border: 1px solid #202028; border-radius: 14px; overflow: hidden; }}
+th, td {{ padding: 10px 12px; border-bottom: 1px solid #202028; text-align: left; }}
+th {{ background: #111116; color: #a1a1aa; font-size: 10px; text-transform: uppercase; }}
+tr:hover {{ background: #181820; }}
+.ok {{ color: #10b981; font-weight: bold; }}
+.crit {{ color: #ef4444; font-weight: bold; }}
+.btn {{ background: #111116; border: 1px solid #202028; color: #ffffff; padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 11px; font-family: monospace; transition: all 0.2s ease; }}
+.btn:hover {{ border-color: #fbbf24; background: #181820; box-shadow: 0 0 12px rgba(251, 191, 36, 0.35), 0 0 20px rgba(239, 68, 68, 0.25); }}
 </style>
 </head>
 <body>
@@ -643,7 +643,7 @@ tr:hover {{ background: #1b102e; }}
     </div>
     <div style="display: flex; gap: 8px;">
       <button class="btn" onclick="location.reload()">Refresh Matrix</button>
-      <button class="btn" onclick="fetch('/api/nagios/recheck', {{method:'POST'}}).then(()=>location.reload())" style="background:#5b21b6; color:#ffffff; border-color:#7e22ce; font-weight:bold;">Force Recheck</button>
+      <button class="btn" onclick="fetch('/api/nagios/recheck', {{method:'POST'}}).then(()=>location.reload())" style="background:#ffffff; color:#09090b; border-color:#ffffff; font-weight:bold;">Force Recheck</button>
     </div>
   </div>
 

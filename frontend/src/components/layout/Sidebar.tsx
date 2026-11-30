@@ -91,7 +91,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={onSelectOverview}
               className="flex items-center gap-2.5 cursor-pointer text-left"
             >
-              <div className="w-8 h-8 rounded-xl bg-[#4c1d95] border border-[#6d28d9] text-white flex items-center justify-center font-black text-xs tracking-tighter">
+              <div className="w-8 h-8 rounded-xl bg-white text-[#09090b] flex items-center justify-center font-black text-xs tracking-tighter">
                 F/
               </div>
               <span className="font-bold tracking-tight bw-text text-base">Forkline</span>
@@ -168,22 +168,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {!collapsed && (
           <BorderGlow
             edgeSensitivity={30}
-            glowColor="270 75 40"
-            backgroundColor="#000000"
+            glowColor="42 96 60"
+            backgroundColor="#0a0a0d"
             borderRadius={20}
-            glowRadius={40}
+            glowRadius={38}
             glowIntensity={1.0}
-            coneSpread={25}
+            coneSpread={28}
             animated={false}
-            colors={['#4c1d95', '#6d28d9', '#7e22ce']}
+            colors={['#ffffff', '#fbbf24', '#ef4444']}
             className="mt-2"
           >
             <div className="dash-contrast-card border-0 p-4 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#4c1d95] border border-[#6d28d9] text-white tracking-wide">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#ffffff]/10 border border-[#fbbf24]/40 text-[#fbbf24] tracking-wide">
                   AWS LIVE
                 </span>
-                <span className="text-[10px] font-mono opacity-80">us-east-1</span>
+                <span className="text-[10px] font-mono opacity-75">us-east-1</span>
               </div>
 
               <div>
@@ -200,7 +200,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 target="_blank"
                 rel="noreferrer"
                 className="border-glow-btn dash-accent-btn w-full py-2 px-3 rounded-full text-xs font-bold flex items-center justify-center gap-1.5"
-                style={{ '--card-bg': '#4c1d95', '--border-radius': '28px', '--glow-padding': '24px' } as React.CSSProperties}
+                style={{ '--card-bg': 'var(--dash-accent)', '--border-radius': '28px', '--glow-padding': '24px' } as React.CSSProperties}
               >
                 <span className="edge-light" />
                 <span className="relative z-10 inline-flex items-center gap-1.5">
