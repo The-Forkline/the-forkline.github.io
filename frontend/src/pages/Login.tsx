@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { ThemeToggleButton } from '../context/ThemeContext';
+import { BorderGlowButton } from '../components/ui/BorderGlow';
 import { Lock, User, ArrowRight } from 'lucide-react';
 
 interface LoginProps {
@@ -91,14 +92,17 @@ export const Login: React.FC<LoginProps> = ({ onSwitchToSignup }) => {
           </div>
 
           <div className="pt-2">
-            <button
+            <BorderGlowButton
               type="submit"
               disabled={isLoading}
-              className="w-full py-2.5 rounded-full dash-accent-btn text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              size="lg"
+              variant="accent"
+              borderRadius={28}
+              className="w-full"
             >
               {isLoading ? 'Authenticating...' : 'Sign In'}
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </BorderGlowButton>
           </div>
         </form>
 
@@ -107,20 +111,24 @@ export const Login: React.FC<LoginProps> = ({ onSwitchToSignup }) => {
             Quick Accounts
           </span>
           <div className="flex gap-2 font-mono">
-            <button
-              type="button"
+            <BorderGlowButton
               onClick={() => handleQuickFill('admin')}
-              className="flex-1 py-2 rounded-lg bw-btn-secondary text-xs font-semibold cursor-pointer"
+              size="sm"
+              variant="secondary"
+              borderRadius={10}
+              className="flex-1"
             >
               admin
-            </button>
-            <button
-              type="button"
+            </BorderGlowButton>
+            <BorderGlowButton
               onClick={() => handleQuickFill('ramlokesh05')}
-              className="flex-1 py-2 rounded-lg bw-btn-secondary text-xs font-semibold cursor-pointer"
+              size="sm"
+              variant="secondary"
+              borderRadius={10}
+              className="flex-1"
             >
               ramlokesh05
-            </button>
+            </BorderGlowButton>
           </div>
         </div>
 

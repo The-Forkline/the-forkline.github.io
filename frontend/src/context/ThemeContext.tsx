@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
+import { useGlobalButtonBorderGlow } from '../components/ui/BorderGlow';
 
 export type Theme = 'dark' | 'light';
 
@@ -25,6 +26,7 @@ function getInitialTheme(): Theme {
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>(getInitialTheme);
+  useGlobalButtonBorderGlow();
 
   useEffect(() => {
     const root = document.documentElement;

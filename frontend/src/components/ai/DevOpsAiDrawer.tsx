@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Bot, Send, X, RefreshCw } from 'lucide-react';
+import { BorderGlowButton } from '../ui/BorderGlow';
 
 interface Message {
   sender: 'user' | 'ai';
@@ -49,13 +50,16 @@ export const DevOpsAiDrawer: React.FC = () => {
 
   return (
     <>
-      <button
+      <BorderGlowButton
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-5 right-5 z-40 px-4 py-2.5 rounded-full dash-accent-btn font-sans text-xs font-bold flex items-center gap-2 cursor-pointer shadow-lg"
+        size="md"
+        variant="accent"
+        borderRadius={28}
+        className="fixed bottom-5 right-5 z-40 font-sans shadow-lg"
       >
         <Bot className="w-4 h-4" />
         <span>AI Pilot</span>
-      </button>
+      </BorderGlowButton>
 
       {isOpen && (
         <div className="fixed inset-y-3 right-3 w-full max-w-[360px] z-50 dash-card flex flex-col font-mono text-xs overflow-hidden shadow-2xl">

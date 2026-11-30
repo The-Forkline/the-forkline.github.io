@@ -382,3 +382,137 @@ html.light .magic-bento-spotlight {
   );
   animation: magic-bento-ripple-anim 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+
+/* ============================================================================
+   BorderGlow (Edge-Proximity Conic Gradient + Soft Outer Edge Halo for Buttons & Cards)
+   ============================================================================ */
+@property --cursor-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes border-glow-spin {
+  from {
+    --cursor-angle: 0deg;
+  }
+  to {
+    --cursor-angle: 360deg;
+  }
+}
+
+.border-glow-card,
+.border-glow-btn,
+.bw-btn-primary,
+.bw-btn-secondary,
+.dash-accent-btn {
+  --edge-proximity: 0;
+  --cursor-angle: 45deg;
+  --glow-hsl: 40 80 80;
+  --glow-radius: 40px;
+  --glow-intensity: 1;
+  --cone-spread: 25;
+  --glow-c1: #c084fc;
+  --glow-c2: #f472b6;
+  --glow-c3: #38bdf8;
+  isolation: isolate;
+}
+
+.border-glow-card,
+.border-glow-btn:not(.fixed):not(.sticky),
+.bw-btn-primary:not(.fixed):not(.sticky),
+.bw-btn-secondary:not(.fixed):not(.sticky),
+.dash-accent-btn:not(.fixed):not(.sticky) {
+  position: relative;
+}
+
+.border-glow-card {
+  border: 1px solid var(--bw-border);
+  overflow: visible;
+}
+
+.border-glow-inner {
+  position: relative;
+  z-index: 2;
+  border-radius: inherit;
+}
+
+/* Crisp 1.5px Conic Gradient Edge Ring */
+.border-glow-card::before,
+.border-glow-btn::before,
+.bw-btn-primary::before,
+.bw-btn-secondary::before,
+.dash-accent-btn::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  z-index: 2;
+  opacity: calc(var(--edge-proximity, 0) * var(--glow-intensity, 1));
+  transition: opacity 0.22s ease;
+  background:
+    conic-gradient(
+      from var(--cursor-angle, 45deg) at center,
+      transparent 0deg,
+      var(--glow-c1, #c084fc) calc(var(--cone-spread, 25) * 0.45deg),
+      var(--glow-c2, #f472b6) calc(var(--cone-spread, 25) * 1.1deg),
+      var(--glow-c3, #38bdf8) calc(var(--cone-spread, 25) * 1.75deg),
+      transparent calc(var(--cone-spread, 25) * 2.4deg),
+      transparent 360deg
+    );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+/* Soft Outer Halo Spread Following Edge Angle */
+.border-glow-card::after,
+.border-glow-btn::after,
+.bw-btn-primary::after,
+.bw-btn-secondary::after,
+.dash-accent-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+  padding: 7px;
+  pointer-events: none;
+  z-index: -1;
+  opacity: calc(var(--edge-proximity, 0) * var(--glow-intensity, 1) * 0.85);
+  transition: opacity 0.25s ease;
+  filter: blur(calc(var(--glow-radius, 40px) * 0.22));
+  background:
+    conic-gradient(
+      from var(--cursor-angle, 45deg) at center,
+      transparent 0deg,
+      var(--glow-c1, #c084fc) calc(var(--cone-spread, 25) * 0.4deg),
+      hsl(var(--glow-hsl, 40 80 80) / 0.85) calc(var(--cone-spread, 25) * 1deg),
+      var(--glow-c2, #f472b6) calc(var(--cone-spread, 25) * 1.5deg),
+      var(--glow-c3, #38bdf8) calc(var(--cone-spread, 25) * 2deg),
+      transparent calc(var(--cone-spread, 25) * 2.6deg),
+      transparent 360deg
+    );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.border-glow-btn:disabled::before,
+.border-glow-btn:disabled::after,
+.bw-btn-primary:disabled::before,
+.bw-btn-primary:disabled::after,
+.bw-btn-secondary:disabled::before,
+.bw-btn-secondary:disabled::after,
+.dash-accent-btn:disabled::before,
+.dash-accent-btn:disabled::after {
+  opacity: 0 !important;
+}
+
+.border-glow-animated {
+  animation: border-glow-spin 4.5s linear infinite;
+  --edge-proximity: 0.85;
+}

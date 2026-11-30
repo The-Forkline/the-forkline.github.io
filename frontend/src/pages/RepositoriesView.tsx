@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Project } from '../services/api';
 import { isStaticPagesMode } from '../services/pagesRuntime';
 import { MagicBento, MagicBentoCard } from '../components/ui/MagicBento';
+import { BorderGlowButton } from '../components/ui/BorderGlow';
 import {
   ShieldCheck,
   Server,
@@ -56,14 +57,16 @@ export const RepositoriesView: React.FC<RepositoriesViewProps> = ({
           </h1>
         </div>
 
-        <button
-          type="button"
+        <BorderGlowButton
           onClick={onOpenCreateModal}
-          className="dash-accent-btn px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer self-start md:self-auto"
+          size="md"
+          variant="accent"
+          borderRadius={28}
+          className="self-start md:self-auto"
         >
           <Plus className="w-4 h-4" />
           New Repository
-        </button>
+        </BorderGlowButton>
       </div>
 
       {/* Filter Toolbar */}
@@ -164,17 +167,18 @@ export const RepositoriesView: React.FC<RepositoriesViewProps> = ({
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
 
-                  <button
-                    type="button"
+                  <BorderGlowButton
                     onClick={(e) => {
                       e.stopPropagation();
                       onOpenProjectDevOps(p, 'overview');
                     }}
-                    className="dash-accent-btn px-5 py-2 rounded-full text-xs font-bold flex items-center gap-2 cursor-pointer"
+                    size="md"
+                    variant="accent"
+                    borderRadius={28}
                   >
                     Open Dashboard
                     <ArrowRight className="w-4 h-4" />
-                  </button>
+                  </BorderGlowButton>
                 </div>
               </div>
 
@@ -188,18 +192,19 @@ export const RepositoriesView: React.FC<RepositoriesViewProps> = ({
                 ].map((item) => {
                   const Icon = item.icon;
                   return (
-                    <button
+                    <BorderGlowButton
                       key={item.id}
-                      type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         onOpenProjectDevOps(p, item.id);
                       }}
-                      className="px-3 py-1 rounded-full text-xs font-medium bw-btn-secondary flex items-center gap-1.5 cursor-pointer"
+                      size="xs"
+                      variant="secondary"
+                      borderRadius={28}
                     >
                       <Icon className="w-3.5 h-3.5" />
                       {item.label}
-                    </button>
+                    </BorderGlowButton>
                   );
                 })}
               </div>

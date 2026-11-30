@@ -208,7 +208,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
               href={liveHref}
               target="_blank"
               rel="noreferrer"
-              className="w-full py-2 px-3 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-opacity hover:opacity-90"
+              data-border-glow="true"
+              className="border-glow-btn w-full py-2 px-3 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-opacity hover:opacity-90"
               style={{
                 backgroundColor: 'var(--bw-panel)',
                 color: 'var(--bw-text)'

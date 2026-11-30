@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { ThemeToggleButton } from '../../context/ThemeContext';
+import { BorderGlowButton } from '../ui/BorderGlow';
 import { Project } from '../../services/api';
 import { isStaticPagesMode } from '../../services/pagesRuntime';
 import {
@@ -144,36 +145,47 @@ export const Navbar: React.FC<NavbarProps> = ({
           </span>
         )}
 
-        <button
-          type="button"
+        <BorderGlowButton
           onClick={onOpenCreateModal}
-          className="dash-accent-btn px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+          size="md"
+          variant="accent"
+          edgeSensitivity={30}
+          glowColor="40 80 80"
+          borderRadius={28}
+          glowRadius={40}
+          glowIntensity={1.0}
+          coneSpread={25}
+          animated={false}
+          colors={['#c084fc', '#f472b6', '#38bdf8']}
         >
           <Plus className="w-3.5 h-3.5" />
           <span>New Project</span>
-        </button>
+        </BorderGlowButton>
 
-        {/* Utility Circular Icons */}
-        <button
-          type="button"
+        {/* Utility Circular Icons (Small BorderGlow Buttons) */}
+        <BorderGlowButton
           onClick={() => window.dispatchEvent(new CustomEvent('forkline:open-ai'))}
-          className="w-9 h-9 rounded-full bw-btn-secondary flex items-center justify-center cursor-pointer"
+          size="icon"
+          variant="secondary"
+          borderRadius={28}
           title="Open AI Release Pilot"
           aria-label="Open AI Release Pilot"
         >
           <MessageSquare className="w-4 h-4" />
-        </button>
+        </BorderGlowButton>
 
-        <button
-          type="button"
+        <BorderGlowButton
           onClick={() => onSelectTab?.('nagios')}
-          className="relative w-9 h-9 rounded-full bw-btn-secondary flex items-center justify-center cursor-pointer"
+          size="icon"
+          variant="secondary"
+          borderRadius={28}
+          className="relative"
           title="Nagios Health Alerts (8/8 UP)"
           aria-label="Nagios Health Alerts"
         >
           <Bell className="w-4 h-4" />
           <span className="absolute top-1.5 right-2 w-2 h-2 rounded-full bg-[#ef4444]" />
-        </button>
+        </BorderGlowButton>
 
         <div className="md:hidden">
           <ThemeToggleButton />
