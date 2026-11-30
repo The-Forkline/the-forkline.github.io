@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Project } from '../services/api';
+import { isStaticPagesMode } from '../services/pagesRuntime';
 import {
   ArrowLeft,
   ShieldCheck,
@@ -286,21 +287,46 @@ export const ProjectDevOpsView: React.FC<ProjectDevOpsViewProps> = ({
                 </p>
               </div>
               <a
-                href={`http://localhost:3000/d/${activeGrafanaUid}?kiosk`}
+                href={isStaticPagesMode() ? 'https://github.com/ramlokesh05/forkline/blob/main/grafana/dashboards/blue-green-production.json' : `http://localhost:3000/d/${activeGrafanaUid}?kiosk`}
                 target="_blank"
                 rel="noreferrer"
                 className="px-4 py-2 rounded-xl text-xs font-extrabold liquid-btn-green flex items-center gap-1.5"
               >
-                Direct Grafana UI <ExternalLink className="w-3.5 h-3.5" />
+                {isStaticPagesMode() ? 'View Dashboard JSON' : 'Direct Grafana UI'} <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
-            <div className="rounded-3xl liquid-glass overflow-hidden h-[700px] p-1">
-              <iframe
-                src={`http://localhost:3000/d/${activeGrafanaUid}?kiosk&theme=dark`}
-                className="w-full h-full border-none rounded-2xl bg-black"
-                title="Grafana Telemetry Dashboard"
-              />
-            </div>
+            {isStaticPagesMode() ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 font-mono">
+                <div className="p-6 rounded-3xl liquid-glass space-y-3">
+                  <span className="text-xs text-emerald-200/60 uppercase font-bold">Ingress Throughput (Req/Sec)</span>
+                  <div className="text-3xl font-black text-[#00ff66]">142.8 req/s</div>
+                  <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden"><div className="h-full w-1/2 bg-[#00ff66]" /></div>
+                </div>
+                <div className="p-6 rounded-3xl liquid-glass space-y-3">
+                  <span className="text-xs text-emerald-200/60 uppercase font-bold">P99 Endpoint Latency</span>
+                  <div className="text-3xl font-black text-white">1.42 ms</div>
+                  <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden"><div className="h-full w-1/5 bg-emerald-400" /></div>
+                </div>
+                <div className="p-6 rounded-3xl liquid-glass space-y-3">
+                  <span className="text-xs text-emerald-200/60 uppercase font-bold">Cluster Error Rate</span>
+                  <div className="text-3xl font-black text-[#00ff66]">0.00%</div>
+                  <span className="text-[11px] text-emerald-200/60">Zero dropped sockets on Nginx Port 80</span>
+                </div>
+                <div className="p-6 rounded-3xl liquid-glass space-y-3">
+                  <span className="text-xs text-emerald-200/60 uppercase font-bold">Prometheus Datasource Sync</span>
+                  <div className="text-3xl font-black text-white">5s Interval</div>
+                  <span className="text-[11px] text-[#00ff66]">Targets: blue-app, green-app, ingress</span>
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-3xl liquid-glass overflow-hidden h-[700px] p-1">
+                <iframe
+                  src={`http://localhost:3000/d/${activeGrafanaUid}?kiosk&theme=dark`}
+                  className="w-full h-full border-none rounded-2xl bg-black"
+                  title="Grafana Telemetry Dashboard"
+                />
+              </div>
+            )}
           </div>
         );
 
@@ -320,12 +346,12 @@ export const ProjectDevOpsView: React.FC<ProjectDevOpsViewProps> = ({
                 </p>
               </div>
               <a
-                href="http://localhost:80"
+                href={isStaticPagesMode() ? 'http://100.58.212.217' : 'http://localhost:80'}
                 target="_blank"
                 rel="noreferrer"
                 className="px-4 py-2 rounded-xl text-xs font-bold liquid-badge-green flex items-center gap-1.5 hover:brightness-125 transition-all"
               >
-                Inspect Ingress :80 <ExternalLink className="w-3.5 h-3.5" />
+                {isStaticPagesMode() ? 'Inspect AWS Ingress :80' : 'Inspect Ingress :80'} <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
             <BlueGreenConsole repoName={activeSlug} />
@@ -341,25 +367,56 @@ export const ProjectDevOpsView: React.FC<ProjectDevOpsViewProps> = ({
                   Source Code Explorer
                 </h3>
                 <p className="text-xs text-emerald-200/70">
-                  Forgejo Engine (:3001) — Scope: <span className="text-[#00ff66] font-mono">{activeSlug}</span>
+                  {isStaticPagesMode() ? (
+                    <>GitHub Repository — <span className="text-[#00ff66] font-mono">ramlokesh05/forkline</span></>
+                  ) : (
+                    <>Forgejo Engine (:3001) — Scope: <span className="text-[#00ff66] font-mono">{activeSlug}</span></>
+                  )}
                 </p>
               </div>
               <a
-                href={`http://localhost:3001/ramlokesh05/${activeSlug}`}
+                href={isStaticPagesMode() ? 'https://github.com/ramlokesh05/forkline' : `http://localhost:3001/ramlokesh05/${activeSlug}`}
                 target="_blank"
                 rel="noreferrer"
                 className="px-4 py-2 rounded-xl text-xs font-extrabold liquid-btn-green flex items-center gap-1.5"
               >
-                Direct Forgejo UI <ExternalLink className="w-3.5 h-3.5" />
+                {isStaticPagesMode() ? 'Open GitHub Repository' : 'Direct Forgejo UI'} <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
-            <div className="rounded-3xl liquid-glass overflow-hidden h-[700px] p-1">
-              <iframe
-                src={`http://localhost:3002/ramlokesh05/${activeSlug}`}
-                className="w-full h-full border-none rounded-2xl bg-black"
-                title="Forgejo Git Browser"
-              />
-            </div>
+            {isStaticPagesMode() ? (
+              <div className="p-6 rounded-3xl liquid-glass font-mono text-xs space-y-4">
+                <div className="text-emerald-200/70 uppercase font-bold tracking-wider">Repository Modules (ramlokesh05/forkline — branch: main)</div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {[
+                    { path: 'app/app.py', desc: 'Blue & Green Flask microservice (/health, /version, /metrics)' },
+                    { path: 'terraform/environments/dev/main.tf', desc: 'AWS VPC, Security Groups, IAM, ECR & EC2 provisioning' },
+                    { path: 'ansible/playbooks/cloud_deploy.yml', desc: 'Idempotent Blue/Green Nginx cutover & health playbook' },
+                    { path: 'devops_stack.py', desc: 'Nagios (:8089), Jenkins (:8085), Prometheus (:9090), Grafana (:3000)' },
+                    { path: 'backend/', desc: 'Spring Boot 3.4 core API (JWT Auth, Organizations, Projects)' },
+                    { path: 'frontend/', desc: 'React 19 + TypeScript Black & Green Liquid Glass Control Plane' }
+                  ].map((item) => (
+                    <a
+                      key={item.path}
+                      href={`https://github.com/ramlokesh05/forkline/tree/main/${item.path}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="p-4 rounded-2xl liquid-glass-subtle hover:border-[#00ff66]/50 transition-all block"
+                    >
+                      <div className="text-[#00ff66] font-bold">{item.path}</div>
+                      <div className="text-emerald-100/70 font-sans mt-1">{item.desc}</div>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-3xl liquid-glass overflow-hidden h-[700px] p-1">
+                <iframe
+                  src={`http://localhost:3002/ramlokesh05/${activeSlug}`}
+                  className="w-full h-full border-none rounded-2xl bg-black"
+                  title="Forgejo Git Browser"
+                />
+              </div>
+            )}
           </div>
         );
 
@@ -402,12 +459,12 @@ export const ProjectDevOpsView: React.FC<ProjectDevOpsViewProps> = ({
 
             <div className="flex items-center gap-3">
               <a
-                href="http://localhost:80"
+                href={isStaticPagesMode() ? 'http://100.58.212.217' : 'http://localhost:80'}
                 target="_blank"
                 rel="noreferrer"
                 className="px-3.5 py-1.5 rounded-xl text-xs font-bold liquid-badge-green flex items-center gap-1.5 hover:brightness-125 transition-all"
               >
-                Live App :80 <ExternalLink className="w-3 h-3" />
+                {isStaticPagesMode() ? 'Live AWS :80' : 'Live App :80'} <ExternalLink className="w-3 h-3" />
               </a>
             </div>
           </div>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Layers, Play, ExternalLink, Activity, Search, CheckCircle2 } from 'lucide-react';
+import { isStaticPagesMode } from '../../services/pagesRuntime';
 
 export const PrometheusLivePanel: React.FC = () => {
   const [query, setQuery] = useState('up');
@@ -81,12 +82,12 @@ export const PrometheusLivePanel: React.FC = () => {
             {isRunningQuery ? 'Executing PromQL...' : 'Execute PromQL Query'}
           </button>
           <a
-            href="http://localhost:9090/targets"
+            href={isStaticPagesMode() ? 'https://github.com/ramlokesh05/forkline/blob/main/prometheus/prometheus.yml' : 'http://localhost:9090/targets'}
             target="_blank"
             rel="noreferrer"
             className="px-4 py-2 rounded-xl text-xs font-bold liquid-btn-glass flex items-center gap-2"
           >
-            Direct Targets UI <ExternalLink className="w-3.5 h-3.5" />
+            {isStaticPagesMode() ? 'View Config YAML' : 'Direct Targets UI'} <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
       </div>
@@ -220,6 +221,16 @@ export const PrometheusLivePanel: React.FC = () => {
               })}
             </div>
           </div>
+        </div>
+      ) : isStaticPagesMode() ? (
+        <div className="p-6 rounded-3xl liquid-glass space-y-4 font-mono">
+          <div className="text-xs font-bold text-[#00ff66] uppercase">Prometheus Scrape Graph Preview (:9090)</div>
+          <p className="text-xs text-emerald-100/70 font-sans">
+            TSDB vectors for <span className="text-[#00ff66] font-mono">{query}</span> across {targets.length} active scrape targets (15s scrape interval).
+          </p>
+          <pre className="p-5 rounded-2xl liquid-terminal text-[#00ff66] text-xs overflow-y-auto max-h-[480px]">
+            {JSON.stringify(queryResult || targets, null, 2)}
+          </pre>
         </div>
       ) : (
         <div className="rounded-3xl liquid-glass overflow-hidden h-[680px] p-1">

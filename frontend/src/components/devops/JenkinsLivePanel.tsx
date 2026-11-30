@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Play, RotateCw, Terminal, CheckCircle2, XCircle, ExternalLink } from 'lucide-react';
+import { isStaticPagesMode } from '../../services/pagesRuntime';
 
 interface JenkinsLivePanelProps {
   jobName?: string;
@@ -98,11 +99,11 @@ export const JenkinsLivePanel: React.FC<JenkinsLivePanelProps> = ({ jobName = 'b
           </button>
 
           <a
-            href={`http://localhost:8085/job/${jobName}`}
+            href={isStaticPagesMode() ? 'https://github.com/ramlokesh05/forkline/actions' : `http://localhost:8085/job/${jobName}`}
             target="_blank"
             rel="noreferrer"
             className="p-2.5 rounded-xl liquid-btn-glass text-emerald-100/80 hover:text-[#00ff66]"
-            title="Open Direct Jenkins UI"
+            title={isStaticPagesMode() ? 'Open GitHub Actions' : 'Open Direct Jenkins UI'}
           >
             <ExternalLink className="w-4 h-4" />
           </a>

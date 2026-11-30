@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { RefreshCw, ExternalLink, LayoutDashboard, ListFilter, Key } from 'lucide-react';
+import { isStaticPagesMode } from '../../services/pagesRuntime';
 
 interface CheckItem {
   host: string;
@@ -88,7 +89,7 @@ export const NagiosLivePanel: React.FC = () => {
           </button>
 
           <a
-            href="http://localhost:8089"
+            href={isStaticPagesMode() ? 'http://100.58.212.217:8089/nagios/' : 'http://localhost:8089'}
             target="_blank"
             rel="noreferrer"
             className="px-4 py-2 rounded-xl text-xs font-bold liquid-btn-glass flex items-center gap-1.5"
@@ -177,18 +178,62 @@ export const NagiosLivePanel: React.FC = () => {
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs text-emerald-200/70 px-1 font-mono">
             <span>
-              Rendering live Nagios Core web console from <code className="text-[#00ff66]">http://localhost:8089</code>
+              {isStaticPagesMode() ? (
+                <>
+                  Interactive Nagios Tactical Overview — AWS Node:{' '}
+                  <code className="text-[#00ff66]">100.58.212.217:8089</code>
+                </>
+              ) : (
+                <>
+                  Rendering live Nagios Core web console from <code className="text-[#00ff66]">http://localhost:8089</code>
+                </>
+              )}
             </span>
             <span className="text-[#00ff66] font-semibold">Active Session</span>
           </div>
 
-          <div className="rounded-3xl liquid-glass overflow-hidden p-1 h-[720px]">
-            <iframe
-              src="/proxy/nagios/"
-              className="w-full h-full border-none rounded-2xl bg-black"
-              title="Nagios Core Web Console"
-            />
-          </div>
+          {isStaticPagesMode() ? (
+            <div className="rounded-3xl liquid-glass p-6 space-y-5 font-mono">
+              <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#00ff66]/15">
+                <div>
+                  <div className="text-sm font-black text-white">Tactical Monitoring Overview</div>
+                  <div className="text-[11px] text-emerald-200/60 mt-1">
+                    Active Ingress Target: <strong className="text-[#00ff66]">{(report?.active_target || 'blue').toUpperCase()} (:80)</strong>
+                  </div>
+                </div>
+                <span className="px-3 py-1 rounded-full liquid-badge-green text-xs font-bold">
+                  {hostsUp} / {totalHosts} HOSTS PASSING
+                </span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {(report?.checks || []).map((c, idx) => (
+                  <div key={idx} className="p-4 rounded-2xl liquid-glass-subtle flex items-center justify-between text-xs">
+                    <div>
+                      <div className="font-bold text-white flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-[#00ff66] shadow-[0_0_8px_#00ff66]" />
+                        {c.host}
+                      </div>
+                      <div className="text-[11px] text-emerald-200/60 mt-0.5">{c.url}</div>
+                    </div>
+                    <div className="text-right">
+                      <span className="px-2.5 py-0.5 rounded-full liquid-badge-green text-[10px] font-bold">
+                        {c.status}
+                      </span>
+                      <div className="text-[10px] text-emerald-300 mt-1">{c.latency_ms} ms</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-3xl liquid-glass overflow-hidden p-1 h-[720px]">
+              <iframe
+                src="/proxy/nagios/"
+                className="w-full h-full border-none rounded-2xl bg-black"
+                title="Nagios Core Web Console"
+              />
+            </div>
+          )}
         </div>
       )}
 

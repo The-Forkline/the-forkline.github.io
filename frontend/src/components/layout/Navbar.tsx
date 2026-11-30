@@ -1,6 +1,7 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Project } from '../../services/api';
+import { isStaticPagesMode } from '../../services/pagesRuntime';
 import { LogOut, ExternalLink } from 'lucide-react';
 
 interface NavbarProps {
@@ -68,6 +69,11 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="flex items-center gap-3">
         {/* Live Status Indicators */}
         <div className="hidden lg:flex items-center gap-2.5 text-xs font-mono">
+          {isStaticPagesMode() && (
+            <span className="px-3 py-1 rounded-full liquid-badge-green font-bold">
+              GITHUB PAGES PREVIEW
+            </span>
+          )}
           <span className="px-3 py-1 rounded-full liquid-badge-green font-bold flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-[#00ff66] animate-pulse shadow-[0_0_8px_#00ff66]" />
             INGRESS :80 ACTIVE
@@ -79,12 +85,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Quick App Link */}
         <a
-          href="http://localhost:80"
+          href={isStaticPagesMode() ? 'http://100.58.212.217' : 'http://localhost:80'}
           target="_blank"
           rel="noreferrer"
           className="px-3.5 py-1.5 rounded-xl text-xs font-bold liquid-btn-glass flex items-center gap-1.5 text-[#00ff66]"
         >
-          Live App :80 <ExternalLink className="w-3.5 h-3.5" />
+          {isStaticPagesMode() ? 'Live AWS :80' : 'Live App :80'} <ExternalLink className="w-3.5 h-3.5" />
         </a>
 
         {/* User Pill & Logout */}

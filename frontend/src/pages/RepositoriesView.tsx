@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Project } from '../services/api';
+import { isStaticPagesMode } from '../services/pagesRuntime';
 import {
   ShieldCheck,
   Server,
@@ -265,13 +266,13 @@ export const RepositoriesView: React.FC<RepositoriesViewProps> = ({
 
                   <div className="flex items-center gap-2">
                     <a
-                      href="http://localhost:80"
+                      href={isStaticPagesMode() ? 'http://100.58.212.217' : 'http://localhost:80'}
                       target="_blank"
                       rel="noreferrer"
                       onClick={(e) => e.stopPropagation()}
                       className="px-4 py-1.5 rounded-xl text-xs font-bold liquid-badge-green flex items-center gap-1.5 hover:brightness-125 transition-all"
                     >
-                      Live Ingress :80 <ExternalLink className="w-3.5 h-3.5" />
+                      {isStaticPagesMode() ? 'Live AWS Ingress :80' : 'Live Ingress :80'} <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   </div>
                 </div>
