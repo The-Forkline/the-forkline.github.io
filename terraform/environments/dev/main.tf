@@ -59,7 +59,7 @@ module "iam" {
 module "ecr" {
   source = "../../modules/ecr"
 
-  repository_name = "${var.project_name}"
+  repository_name = var.project_name
   max_image_count = 10
   force_delete    = true # Safe for dev environment
   project_name    = var.project_name

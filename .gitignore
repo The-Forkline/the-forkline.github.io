@@ -65,3 +65,17 @@ prometheus/data/
 # Nagios
 nagios/var/
 
+# Java / Spring Boot Maven build & H2 runtime DB
+target/
+backend/target/
+backend/data/
+
+# TypeScript incremental cache
+*.tsbuildinfo
+
+# Local scratch artifacts & build archives
+scratch/
+*.tar.gz
+app.pids
+
+

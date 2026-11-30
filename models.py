@@ -2,7 +2,7 @@
 GitHub Enterprise & Cloud Release Platform Database Manager.
 Stores:
 - User Profile & Settings
-- Multi-Repository Registry (with default Cloud Release Platform repo)
+- Multi-Repository Registry (with default Blue & Green deployment repo)
 - Issues & Issue comments
 - Pull Requests & Reviews
 - GitHub Actions CI/CD Runs
@@ -39,7 +39,7 @@ def init_db():
         )
     """)
 
-    # Repositories table
+    # Repositories table with complete per-project DevOps and Mesh configurations
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS repositories (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -50,7 +50,16 @@ def init_db():
             stars INTEGER DEFAULT 12,
             forks INTEGER DEFAULT 3,
             created_at TEXT,
-            is_active_deployment INTEGER DEFAULT 0
+            is_active_deployment INTEGER DEFAULT 0,
+            ingress_port INTEGER DEFAULT 80,
+            blue_port INTEGER DEFAULT 8001,
+            green_port INTEGER DEFAULT 8002,
+            active_target TEXT DEFAULT 'blue',
+            jenkins_job TEXT DEFAULT 'blue-green-deployment',
+            git_repo TEXT DEFAULT 'blue-and-green',
+            grafana_uid TEXT DEFAULT 'blue-green-production',
+            prometheus_job TEXT DEFAULT 'blue-app,green-app',
+            cloud_host TEXT DEFAULT '100.58.212.217'
         )
     """)
 
@@ -119,43 +128,6 @@ def init_db():
         cursor.execute("""
             INSERT INTO profile (id, username, display_name, email, bio, company, location, avatar_url, ssh_key)
             VALUES (1, 'ramlokesh05', 'Ram Lokesh', 'karrilokesh2006@gmail.com', 'Senior Cloud & DevOps Engineer | Kubernetes, Terraform, AI Ops', 'Cloud Engineering Corp', 'San Francisco / Remote', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80', 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... devops-key')
-        """)
-
-    # Seed Repositories if empty
-    cursor.execute("SELECT COUNT(*) as count FROM repositories")
-    if cursor.fetchone()["count"] == 0:
-        now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-        cursor.executemany("""
-            INSERT INTO repositories (name, description, visibility, default_branch, stars, forks, created_at, is_active_deployment)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """, [
-            ("cloud-release-platform", "Production Automated Blue/Green Deployment, AWS Terraform, Nginx and AI Pilot", "public", "main", 48, 14, now, 1),
-            ("aws-infrastructure-iac", "Reusable Terraform modules for AWS VPC, Multi-AZ subnets, and ECR clusters", "public", "main", 19, 5, now, 0),
-            ("microservices-telemetry", "Prometheus exporter mesh & Grafana observability manifests", "private", "main", 7, 2, now, 0)
-        ])
-
-    # Seed Sample Issue
-    cursor.execute("SELECT COUNT(*) as count FROM issues")
-    if cursor.fetchone()["count"] == 0:
-        cursor.execute("""
-            INSERT INTO issues (repo_name, title, body, author, status, created_at)
-            VALUES ('cloud-release-platform', 'Support Canary traffic splitting 90/10 alongside Blue/Green', 'Implement progressive traffic routing via Nginx split clients module.', 'ramlokesh05', 'open', '2 hours ago')
-        """)
-
-    # Seed Sample PR
-    cursor.execute("SELECT COUNT(*) as count FROM pull_requests")
-    if cursor.fetchone()["count"] == 0:
-        cursor.execute("""
-            INSERT INTO pull_requests (repo_name, title, body, author, source_branch, target_branch, status, created_at)
-            VALUES ('cloud-release-platform', 'feat: Candidate v2.0.0 Green Cluster validation', 'Upgrades Gunicorn WSGI workers and adds enhanced health check metrics.', 'ramlokesh05', 'develop', 'main', 'open', '30 minutes ago')
-        """)
-
-    # Seed Sample Workflow Run
-    cursor.execute("SELECT COUNT(*) as count FROM workflow_runs")
-    if cursor.fetchone()["count"] == 0:
-        cursor.execute("""
-            INSERT INTO workflow_runs (repo_name, name, event, branch, commit_sha, status, conclusion, duration, created_at)
-            VALUES ('cloud-release-platform', 'Cloud Blue-Green CI/CD & AI Guardrail Pipeline', 'push', 'main', 'e41e7a7', 'completed', 'success', '42s', 'Just now')
         """)
 
     conn.commit()

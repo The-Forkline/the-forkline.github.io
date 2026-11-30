@@ -1,0 +1,19 @@
+version: '3.8'
+services:
+  api-service-blue:
+    image: python:3.11-alpine
+    command: python -m http.server 8080
+    ports:
+      - "8082:8080"
+    environment:
+      - SERVICE_ROLE=primary
+      - VERSION=1.4.0
+
+  api-service-green:
+    image: python:3.11-alpine
+    command: python -m http.server 8080
+    ports:
+      - "8083:8080"
+    environment:
+      - SERVICE_ROLE=canary
+      - VERSION=2.0.0-rc
