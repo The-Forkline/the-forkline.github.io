@@ -33,12 +33,12 @@ export interface BorderGlowButtonProps
 
 export const DEFAULT_BORDER_GLOW_CONFIG = {
   edgeSensitivity: 30,
-  glowColor: '40 80 80',
+  glowColor: '270 75 40',
   glowRadius: 40,
   glowIntensity: 1.0,
   coneSpread: 25,
   animated: false,
-  colors: ['#c084fc', '#f472b6', '#38bdf8']
+  colors: ['#4c1d95', '#6d28d9', '#7e22ce']
 };
 
 interface GlowAnimState {
@@ -312,7 +312,7 @@ export const BorderGlow: React.FC<BorderGlowProps> = ({
   children,
   edgeSensitivity = DEFAULT_BORDER_GLOW_CONFIG.edgeSensitivity,
   glowColor = DEFAULT_BORDER_GLOW_CONFIG.glowColor,
-  backgroundColor = '#120F17',
+  backgroundColor = '#09060f',
   borderRadius = 28,
   glowRadius = DEFAULT_BORDER_GLOW_CONFIG.glowRadius,
   glowIntensity = DEFAULT_BORDER_GLOW_CONFIG.glowIntensity,
@@ -346,9 +346,9 @@ export const BorderGlow: React.FC<BorderGlowProps> = ({
     el.style.setProperty('--edge-proximity', animated ? '0.8' : '0');
   }, [animated]);
 
-  const c0 = colors[0] || '#c084fc';
-  const c1 = colors[1] || '#f472b6';
-  const c2 = colors[2] || '#38bdf8';
+  const c0 = colors[0] || '#4c1d95';
+  const c1 = colors[1] || '#6d28d9';
+  const c2 = colors[2] || '#7e22ce';
 
   return (
     <div
@@ -414,9 +414,9 @@ export const BorderGlowButton: React.FC<BorderGlowButtonProps> = ({
     contrast: 'dash-contrast-card border bw-border'
   }[variant];
 
-  const c0 = colors[0] || '#c084fc';
-  const c1 = colors[1] || '#f472b6';
-  const c2 = colors[2] || '#38bdf8';
+  const c0 = colors[0] || '#4c1d95';
+  const c1 = colors[1] || '#6d28d9';
+  const c2 = colors[2] || '#7e22ce';
 
   return (
     <button

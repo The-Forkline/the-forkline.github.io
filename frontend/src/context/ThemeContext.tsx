@@ -95,7 +95,7 @@ export const ThemeSwitchRow: React.FC<{ collapsed?: boolean }> = ({ collapsed = 
             isDark ? 'bg-[#2e333f] justify-end' : 'bg-[#d1d5db] justify-start'
           }`}
         >
-          <span className="w-4 h-4 rounded-full bg-white shadow-sm block" />
+          <span className="w-4 h-4 rounded-full bg-white block" />
         </span>
       )}
     </button>

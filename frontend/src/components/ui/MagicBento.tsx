@@ -67,7 +67,7 @@ export const MagicBento: React.FC<MagicBentoProps> = ({
   enableSpotlight = true,
   spotlightRadius = 300,
   clickEffect = true,
-  glowColor = '139, 92, 246',
+  glowColor = '109, 40, 217',
   className = '',
   children
 }) => {

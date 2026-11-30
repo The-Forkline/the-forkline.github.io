@@ -91,7 +91,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={onSelectOverview}
               className="flex items-center gap-2.5 cursor-pointer text-left"
             >
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#7c3aed] via-[#9333ea] to-[#c084fc] text-white flex items-center justify-center font-black text-xs tracking-tighter shadow-md shadow-[#7c3aed]/30">
+              <div className="w-8 h-8 rounded-xl bg-[#4c1d95] border border-[#6d28d9] text-white flex items-center justify-center font-black text-xs tracking-tighter">
                 F/
               </div>
               <span className="font-bold tracking-tight bw-text text-base">Forkline</span>
@@ -168,22 +168,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {!collapsed && (
           <BorderGlow
             edgeSensitivity={30}
-            glowColor="40 80 80"
-            backgroundColor="#120F17"
+            glowColor="270 75 40"
+            backgroundColor="#09060f"
             borderRadius={20}
             glowRadius={40}
             glowIntensity={1.0}
             coneSpread={25}
             animated={false}
-            colors={['#c084fc', '#f472b6', '#38bdf8']}
+            colors={['#4c1d95', '#6d28d9', '#7e22ce']}
             className="mt-2"
           >
             <div className="dash-contrast-card border-0 p-4 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#7c3aed] text-white tracking-wide">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#4c1d95] border border-[#6d28d9] text-white tracking-wide">
                   AWS LIVE
                 </span>
-                <span className="text-[10px] font-mono opacity-65">us-east-1</span>
+                <span className="text-[10px] font-mono opacity-80">us-east-1</span>
               </div>
 
               <div>

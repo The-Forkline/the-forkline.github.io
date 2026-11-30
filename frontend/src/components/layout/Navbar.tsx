@@ -105,7 +105,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           />
 
           {searchFocused && searchResults.length > 0 && (
-            <div className="absolute left-0 right-0 top-full mt-2 dash-card p-1.5 shadow-xl z-50 space-y-0.5">
+            <div className="absolute left-0 right-0 top-full mt-2 dash-card p-1.5 z-50 space-y-0.5">
               {searchResults.map((hit) => (
                 <button
                   key={`${hit.kind}-${hit.id}`}
@@ -149,13 +149,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           size="md"
           variant="accent"
           edgeSensitivity={30}
-          glowColor="40 80 80"
+          glowColor="270 75 40"
           borderRadius={28}
           glowRadius={40}
           glowIntensity={1.0}
           coneSpread={25}
           animated={false}
-          colors={['#c084fc', '#f472b6', '#38bdf8']}
+          colors={['#4c1d95', '#6d28d9', '#7e22ce']}
         >
           <Plus className="w-3.5 h-3.5" />
           <span>New Project</span>
@@ -172,7 +172,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           aria-label="Nagios Health Alerts"
         >
           <Bell className="w-4 h-4" />
-          <span className="absolute top-1.5 right-2 w-2 h-2 rounded-full bg-[#ef4444]" />
+          <span className="absolute top-1.5 right-2 w-2 h-2 rounded-full bg-[#7e22ce]" />
         </BorderGlowButton>
 
         <div className="md:hidden">

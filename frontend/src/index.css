@@ -3,59 +3,59 @@
 @layer base {
   :root,
   html.light {
-    --bw-bg: #f4f1fb;
+    --bw-bg: #f6f4fb;
     --bw-panel: #ffffff;
     --bw-subtle: #ede8f7;
-    --bw-nav: #faf8ff;
-    --bw-hover: #e5def5;
-    --bw-terminal-bg: #120f17;
-    --bw-terminal-fg: #f5f2ff;
-    --bw-text: #120f17;
-    --bw-text-secondary: #4e4466;
-    --bw-text-muted: #766b91;
-    --bw-border: #ddd4f0;
-    --bw-border-strong: #9333ea;
-    --bw-primary-bg: #120f17;
-    --bw-primary-fg: #faf8ff;
-    --bw-overlay: rgba(244, 241, 251, 0.88);
-    --dash-accent: #7c3aed;
-    --dash-accent-hover: #6d28d9;
-    --dash-purple: #9333ea;
-    --dash-violet: #a855f7;
-    --dash-contrast-bg: linear-gradient(145deg, #1b132b 0%, #120f17 100%);
-    --dash-contrast-fg: #f8f5ff;
-    --dash-contrast-muted: #b3a4d1;
+    --bw-nav: #ffffff;
+    --bw-hover: #e4dcf5;
+    --bw-terminal-bg: #09060f;
+    --bw-terminal-fg: #ffffff;
+    --bw-text: #09060f;
+    --bw-text-secondary: #3b2d54;
+    --bw-text-muted: #655585;
+    --bw-border: #d7cce8;
+    --bw-border-strong: #5b21b6;
+    --bw-primary-bg: #4c1d95;
+    --bw-primary-fg: #ffffff;
+    --bw-overlay: rgba(246, 244, 251, 0.92);
+    --dash-accent: #4c1d95;
+    --dash-accent-hover: #5b21b6;
+    --dash-purple: #6d28d9;
+    --dash-violet: #7e22ce;
+    --dash-contrast-bg: #140b24;
+    --dash-contrast-fg: #ffffff;
+    --dash-contrast-muted: #d6cde8;
     --dash-track: #e6dff5;
-    --dash-tooltip-bg: #120f17;
+    --dash-tooltip-bg: #140b24;
     --dash-tooltip-fg: #ffffff;
   }
 
   html.dark {
-    --bw-bg: #050308;
-    --bw-panel: #120f17;
-    --bw-subtle: #191325;
-    --bw-nav: #0a0710;
-    --bw-hover: #251b39;
-    --bw-terminal-bg: #040207;
-    --bw-terminal-fg: #f5f0ff;
-    --bw-text: #f7f3ff;
-    --bw-text-secondary: #b4a5d4;
-    --bw-text-muted: #7d6d9e;
-    --bw-border: #2c2042;
-    --bw-border-strong: #8b5cf6;
-    --bw-primary-bg: #f6f0ff;
-    --bw-primary-fg: #120f17;
-    --bw-overlay: rgba(5, 3, 8, 0.88);
-    --dash-accent: #7c3aed;
-    --dash-accent-hover: #9333ea;
-    --dash-purple: #a855f7;
-    --dash-violet: #c084fc;
-    --dash-contrast-bg: linear-gradient(145deg, #271645 0%, #140d22 55%, #0a0612 100%);
-    --dash-contrast-fg: #f7f3ff;
-    --dash-contrast-muted: #b6a6d6;
-    --dash-track: #251b38;
-    --dash-tooltip-bg: #faf7ff;
-    --dash-tooltip-fg: #120f17;
+    --bw-bg: #000000;
+    --bw-panel: #09060f;
+    --bw-subtle: #110b1c;
+    --bw-nav: #000000;
+    --bw-hover: #1b102e;
+    --bw-terminal-bg: #000000;
+    --bw-terminal-fg: #ffffff;
+    --bw-text: #ffffff;
+    --bw-text-secondary: #e2daf0;
+    --bw-text-muted: #9384b8;
+    --bw-border: #33195c;
+    --bw-border-strong: #6d28d9;
+    --bw-primary-bg: #4c1d95;
+    --bw-primary-fg: #ffffff;
+    --bw-overlay: rgba(0, 0, 0, 0.92);
+    --dash-accent: #4c1d95;
+    --dash-accent-hover: #5b21b6;
+    --dash-purple: #6d28d9;
+    --dash-violet: #7e22ce;
+    --dash-contrast-bg: #120921;
+    --dash-contrast-fg: #ffffff;
+    --dash-contrast-muted: #d6cde8;
+    --dash-track: #1f1136;
+    --dash-tooltip-bg: #120921;
+    --dash-tooltip-fg: #ffffff;
   }
 
   body {
@@ -63,7 +63,7 @@
     color: var(--bw-text);
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     letter-spacing: -0.01em;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition: background-color 0.15s ease, color 0.15s ease;
   }
 
   code, pre, .font-mono {
@@ -71,7 +71,7 @@
   }
 }
 
-/* Scrollbar */
+/* Solid Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -84,56 +84,21 @@
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--dash-violet);
+  background: var(--dash-purple);
 }
 
 /* ============================================================================
-   Rich Textured Purple-Black Surfaces
+   Solid Static Black Background + White Text + Dark Purple Surfaces
    ============================================================================ */
 .bw-page {
-  position: relative;
   background-color: var(--bw-bg);
   color: var(--bw-text);
-}
-
-html.dark .bw-page {
-  background-image:
-    radial-gradient(ellipse 72% 42% at 18% 0%, rgba(124, 58, 237, 0.19) 0%, transparent 62%),
-    radial-gradient(ellipse 55% 40% at 88% 12%, rgba(192, 132, 252, 0.11) 0%, transparent 58%),
-    radial-gradient(ellipse 70% 45% at 50% 100%, rgba(88, 28, 135, 0.16) 0%, transparent 65%),
-    radial-gradient(rgba(192, 132, 252, 0.085) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
-}
-
-/* Subtle anodized noise grain texture over rich dark purple-black */
-html.dark .bw-page::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.038;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-.bw-page > * {
-  position: relative;
-  z-index: 1;
 }
 
 .bw-panel,
 .dash-card {
   background-color: var(--bw-panel);
   border: 1px solid var(--bw-border);
-}
-
-html.dark .bw-panel,
-html.dark .dash-card {
-  background-image:
-    linear-gradient(165deg, rgba(31, 21, 51, 0.72) 0%, rgba(18, 15, 23, 0.96) 52%, rgba(10, 7, 15, 0.99) 100%),
-    radial-gradient(rgba(192, 132, 252, 0.05) 1px, transparent 1px);
-  background-size: 100% 100%, 16px 16px;
-  box-shadow: inset 0 1px 0 rgba(192, 132, 252, 0.12), 0 10px 30px rgba(0, 0, 0, 0.42);
 }
 
 .dash-card {
@@ -144,14 +109,7 @@ html.dark .dash-card {
 .dash-card-interactive {
   background-color: var(--bw-panel);
   border: 1px solid var(--bw-border);
-  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
-}
-
-html.dark .bw-panel-interactive,
-html.dark .dash-card-interactive {
-  background-image:
-    linear-gradient(165deg, rgba(31, 21, 51, 0.75) 0%, rgba(18, 15, 23, 0.97) 58%, rgba(10, 7, 15, 1) 100%);
-  box-shadow: inset 0 1px 0 rgba(192, 132, 252, 0.12), 0 8px 24px rgba(0, 0, 0, 0.35);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .dash-card-interactive {
@@ -174,44 +132,34 @@ html.dark .dash-card-interactive {
   border-color: var(--bw-border);
 }
 
-html.dark .bw-nav {
-  background-image: linear-gradient(180deg, rgba(16, 11, 26, 0.98) 0%, rgba(9, 6, 15, 0.99) 100%);
-}
-
 .bw-btn-primary {
   background-color: var(--bw-primary-bg);
   color: var(--bw-primary-fg);
   border: 1px solid var(--bw-border-strong);
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease;
-}
-
-html.dark .bw-btn-primary {
-  background-image: linear-gradient(135deg, #f5efff 0%, #e4d4ff 100%);
-  color: #120f17;
-  border-color: rgba(192, 132, 252, 0.45);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .bw-btn-primary:hover:not(:disabled) {
-  opacity: 0.94;
+  background-color: var(--dash-accent-hover);
+  border-color: var(--dash-violet);
 }
 
 .dash-accent-btn {
   background-color: var(--dash-accent);
-  background-image: linear-gradient(135deg, #7c3aed 0%, #9333ea 52%, #a855f7 100%);
   color: #ffffff;
-  border: 1px solid rgba(192, 132, 252, 0.48);
-  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.34);
-  transition: transform 0.15s ease, filter 0.15s ease;
+  border: 1px solid var(--dash-purple);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .dash-accent-btn:hover:not(:disabled) {
-  filter: brightness(1.08);
+  background-color: var(--dash-accent-hover);
+  border-color: var(--dash-violet);
 }
 
 .dash-contrast-card {
-  background: var(--dash-contrast-bg);
+  background-color: var(--dash-contrast-bg);
   color: var(--dash-contrast-fg);
-  border: 1px solid rgba(192, 132, 252, 0.28);
+  border: 1px solid var(--bw-border-strong);
   border-radius: 18px;
 }
 
@@ -220,10 +168,6 @@ html.dark .bw-btn-primary {
   color: var(--bw-text);
   border: 1px solid var(--bw-border);
   transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-
-html.dark .bw-btn-secondary {
-  background-image: linear-gradient(180deg, #1d162c 0%, #140f1f 100%);
 }
 
 .bw-btn-secondary:hover:not(:disabled) {
@@ -240,7 +184,7 @@ html.dark .bw-btn-secondary {
 .bw-badge-solid {
   background-color: var(--dash-accent);
   color: #ffffff;
-  border: 1px solid rgba(192, 132, 252, 0.45);
+  border: 1px solid var(--dash-purple);
 }
 
 .bw-input {
@@ -290,7 +234,7 @@ html.dark .bw-btn-secondary {
 }
 
 .bw-dot {
-  background-color: #10b981;
+  background-color: #7e22ce;
 }
 
 .bw-dot-muted {
@@ -310,7 +254,7 @@ html.dark .bw-btn-secondary {
 }
 
 /* ============================================================================
-   MagicBento Interactive Grid (Spotlight + Border Glow + Click Effect)
+   MagicBento Solid Bento Grid (Dark Purple Spotlight + Border Glow + Ripple)
    ============================================================================ */
 .magic-bento-grid {
   position: relative;
@@ -342,22 +286,11 @@ html.dark .bw-btn-secondary {
   pointer-events: none;
   z-index: 20;
   opacity: 0;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.2s ease;
   background: radial-gradient(
     circle,
-    rgba(192, 132, 252, 0.18) 0%,
-    rgba(147, 51, 234, 0.08) 38%,
-    transparent 70%
-  );
-  mix-blend-mode: screen;
-}
-
-html.light .magic-bento-spotlight {
-  mix-blend-mode: normal;
-  background: radial-gradient(
-    circle,
-    rgba(147, 51, 234, 0.09) 0%,
-    rgba(147, 51, 234, 0.03) 38%,
+    rgba(var(--glow-rgb, 109, 40, 217), 0.18) 0%,
+    rgba(var(--glow-rgb, 109, 40, 217), 0.06) 40%,
     transparent 70%
   );
 }
@@ -369,23 +302,11 @@ html.light .magic-bento-spotlight {
   border: 1px solid var(--bw-border);
   overflow: hidden;
   padding: 20px;
-  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
   --glow-x: 50%;
   --glow-y: 50%;
   --glow-intensity: 0;
   --glow-radius: 300px;
-}
-
-html.dark .magic-bento-card {
-  background-image:
-    linear-gradient(165deg, rgba(31, 21, 52, 0.8) 0%, rgba(18, 15, 23, 0.96) 55%, rgba(9, 6, 14, 1) 100%),
-    radial-gradient(rgba(192, 132, 252, 0.065) 1px, transparent 1px);
-  background-size: 100% 100%, 16px 16px;
-  box-shadow: inset 0 1px 0 rgba(192, 132, 252, 0.14), 0 12px 28px rgba(0, 0, 0, 0.45);
-}
-
-.magic-bento-card:hover {
-  transform: translateY(-1px);
 }
 
 .magic-bento-card-spotlight {
@@ -394,12 +315,12 @@ html.dark .magic-bento-card {
   pointer-events: none;
   z-index: 1;
   opacity: calc(var(--glow-intensity, 0) * 0.85);
-  transition: opacity 0.2s ease;
+  transition: opacity 0.18s ease;
   background: radial-gradient(
     var(--glow-radius, 300px) circle at var(--glow-x, 50%) var(--glow-y, 50%),
-    rgba(192, 132, 252, 0.16) 0%,
-    rgba(124, 58, 237, 0.05) 42%,
-    transparent 72%
+    rgba(var(--glow-rgb, 109, 40, 217), 0.14) 0%,
+    rgba(var(--glow-rgb, 109, 40, 217), 0.04) 42%,
+    transparent 70%
   );
 }
 
@@ -417,9 +338,9 @@ html.dark .magic-bento-card {
   z-index: 25;
   background: radial-gradient(
     var(--glow-radius, 300px) circle at var(--glow-x, 50%) var(--glow-y, 50%),
-    rgba(192, 132, 252, calc(var(--glow-intensity, 0) * 0.95)) 0%,
-    rgba(244, 114, 182, calc(var(--glow-intensity, 0) * 0.45)) 32%,
-    transparent 64%
+    rgba(var(--glow-rgb, 109, 40, 217), calc(var(--glow-intensity, 0) * 0.95)) 0%,
+    rgba(88, 28, 135, calc(var(--glow-intensity, 0) * 0.5)) 36%,
+    transparent 66%
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -430,7 +351,7 @@ html.dark .magic-bento-card {
 @keyframes magic-bento-ripple-anim {
   0% {
     transform: scale(0);
-    opacity: 0.6;
+    opacity: 0.65;
   }
   100% {
     transform: scale(1);
@@ -445,15 +366,15 @@ html.dark .magic-bento-card {
   z-index: 30;
   background: radial-gradient(
     circle,
-    rgba(192, 132, 252, 0.45) 0%,
-    rgba(147, 51, 234, 0.2) 45%,
-    transparent 72%
+    rgba(var(--glow-rgb, 109, 40, 217), 0.48) 0%,
+    rgba(88, 28, 135, 0.22) 48%,
+    transparent 74%
   );
   animation: magic-bento-ripple-anim 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* ============================================================================
-   BorderGlow (Spring Orbiting Cursor Border Ring + Halo Around Big & Small Buttons)
+   BorderGlow (Orbiting Dark-Purple Cursor Animation Around Big & Small Buttons)
    ============================================================================ */
 @property --cursor-angle {
   syntax: "<angle>";
@@ -479,13 +400,13 @@ html.dark .magic-bento-card {
   --cursor-angle: 0deg;
   --cursor-x: 50%;
   --cursor-y: 50%;
-  --glow-hsl: 40 80 80;
+  --glow-hsl: 270 75 40;
   --glow-radius: 40px;
   --glow-intensity: 1;
   --cone-spread: 25;
-  --glow-c1: #c084fc;
-  --glow-c2: #f472b6;
-  --glow-c3: #38bdf8;
+  --glow-c1: #4c1d95;
+  --glow-c2: #6d28d9;
+  --glow-c3: #7e22ce;
   isolation: isolate;
 }
 
@@ -508,7 +429,7 @@ html.dark .magic-bento-card {
   border-radius: inherit;
 }
 
-/* Crisp 2px Conic Gradient Edge Ring centered squarely on --cursor-angle */
+/* Crisp 2px Orbiting Dark-Purple Edge Ring Following Cursor Angle */
 .border-glow-card::before,
 .border-glow-btn::before,
 .bw-btn-primary::before,
@@ -527,9 +448,9 @@ html.dark .magic-bento-card {
     conic-gradient(
       from calc(var(--cursor-angle, 0deg) - calc(var(--cone-spread, 25) * 1.45deg)) at center,
       transparent 0deg,
-      var(--glow-c1, #c084fc) calc(var(--cone-spread, 25) * 0.55deg),
-      var(--glow-c2, #f472b6) calc(var(--cone-spread, 25) * 1.45deg),
-      var(--glow-c3, #38bdf8) calc(var(--cone-spread, 25) * 2.35deg),
+      var(--glow-c1, #4c1d95) calc(var(--cone-spread, 25) * 0.5deg),
+      var(--glow-c2, #6d28d9) calc(var(--cone-spread, 25) * 1.45deg),
+      var(--glow-c3, #7e22ce) calc(var(--cone-spread, 25) * 2.4deg),
       transparent calc(var(--cone-spread, 25) * 3deg),
       transparent 360deg
     );
@@ -539,7 +460,7 @@ html.dark .magic-bento-card {
   mask-composite: exclude;
 }
 
-/* Soft Outer Aura Following Cursor Angle Around Button Edges */
+/* Dark Purple Outer Perimeter Glow Following Cursor Angle */
 .border-glow-card::after,
 .border-glow-btn::after,
 .bw-btn-primary::after,
@@ -552,17 +473,17 @@ html.dark .magic-bento-card {
   padding: 8px;
   pointer-events: none;
   z-index: -1;
-  opacity: calc(var(--edge-proximity, 0) * var(--glow-intensity, 1) * 0.92);
+  opacity: calc(var(--edge-proximity, 0) * var(--glow-intensity, 1) * 0.95);
   transition: opacity 0.16s ease-out;
   filter: blur(calc(var(--glow-radius, 40px) * 0.24));
   background:
     conic-gradient(
       from calc(var(--cursor-angle, 0deg) - calc(var(--cone-spread, 25) * 1.6deg)) at center,
       transparent 0deg,
-      var(--glow-c1, #c084fc) calc(var(--cone-spread, 25) * 0.6deg),
-      hsl(var(--glow-hsl, 40 80 80) / 0.95) calc(var(--cone-spread, 25) * 1.5deg),
-      var(--glow-c2, #f472b6) calc(var(--cone-spread, 25) * 2.1deg),
-      var(--glow-c3, #38bdf8) calc(var(--cone-spread, 25) * 2.7deg),
+      var(--glow-c1, #4c1d95) calc(var(--cone-spread, 25) * 0.6deg),
+      hsl(var(--glow-hsl, 270 75 40) / 0.95) calc(var(--cone-spread, 25) * 1.5deg),
+      var(--glow-c2, #6d28d9) calc(var(--cone-spread, 25) * 2.2deg),
+      var(--glow-c3, #7e22ce) calc(var(--cone-spread, 25) * 2.75deg),
       transparent calc(var(--cone-spread, 25) * 3.3deg),
       transparent 360deg
     );
