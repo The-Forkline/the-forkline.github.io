@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Project } from '../services/api';
 import { isStaticPagesMode } from '../services/pagesRuntime';
+import { MagicBento, MagicBentoCard } from '../components/ui/MagicBento';
 import {
   ShieldCheck,
   Server,
@@ -12,7 +13,8 @@ import {
   Plus,
   Search,
   ExternalLink,
-  FolderGit2
+  FolderGit2,
+  ArrowUpRight
 } from 'lucide-react';
 
 interface RepositoriesViewProps {
@@ -54,16 +56,14 @@ export const RepositoriesView: React.FC<RepositoriesViewProps> = ({
           </h1>
         </div>
 
-        <div className="flex items-center gap-2.5 self-start md:self-auto">
-          <button
-            type="button"
-            onClick={onOpenCreateModal}
-            className="dash-accent-btn px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            New Repository
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onOpenCreateModal}
+          className="dash-accent-btn px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer self-start md:self-auto"
+        >
+          <Plus className="w-4 h-4" />
+          New Repository
+        </button>
       </div>
 
       {/* Filter Toolbar */}
@@ -105,95 +105,80 @@ export const RepositoriesView: React.FC<RepositoriesViewProps> = ({
         </div>
       </div>
 
-      {/* Repository Bento Cards */}
-      <div className="space-y-5">
+      {/* Repository MagicBento Dashboards */}
+      <div className="space-y-6">
         {filteredProjects.map((p) => (
-          <div
+          <MagicBento
             key={p.id}
-            onClick={() => onOpenProjectDevOps(p, 'overview')}
-            className="dash-card-interactive p-6 space-y-5 cursor-pointer"
+            columns={4}
+            rowHeight={200}
+            gap={12}
+            radius={20}
+            enableBorderGlow={true}
+            enableSpotlight={true}
+            spotlightRadius={300}
+            clickEffect={true}
           >
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b bw-border">
-              <div className="space-y-2">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bw-subtle flex items-center justify-center">
-                    <FolderGit2 className="w-5 h-5 bw-text" />
-                  </div>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <h2 className="text-lg font-bold bw-text">{p.name}</h2>
-                      <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#10b981]/15 text-[#10b981] font-bold uppercase tracking-wider">
-                        PRODUCTION
+            {/* Primary Repository Header Card (4x1) */}
+            <MagicBentoCard
+              colSpan={4}
+              rowSpan={1}
+              onClick={() => onOpenProjectDevOps(p, 'overview')}
+              className="p-6"
+            >
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bw-subtle flex items-center justify-center">
+                      <FolderGit2 className="w-5 h-5 bw-text" />
+                    </div>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h2 className="text-lg font-bold bw-text">{p.name}</h2>
+                        <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#10b981]/15 text-[#10b981] font-bold uppercase tracking-wider">
+                          PRODUCTION
+                        </span>
+                      </div>
+                      <span className="text-xs bw-text-muted font-mono">
+                        TheForkline/{p.slug} &bull; branch:{' '}
+                        <span className="bw-text font-semibold">main</span>
                       </span>
                     </div>
-                    <span className="text-xs bw-text-muted font-mono">
-                      ramlokesh05/{p.slug} &bull; branch:{' '}
-                      <span className="bw-text font-semibold">main</span>
-                    </span>
                   </div>
+
+                  <p className="text-xs sm:text-sm bw-text-secondary max-w-3xl leading-relaxed">
+                    {p.description ||
+                      'Multi-tier Blue/Green AWS deployment with Jenkins CI/CD, Terraform IaC, Ansible automation, Docker runtime, Prometheus TSDB, and Nagios Core health prober.'}
+                  </p>
                 </div>
 
-                <p className="text-xs sm:text-sm bw-text-secondary max-w-3xl leading-relaxed">
-                  {p.description ||
-                    'Multi-tier Blue/Green AWS deployment with Jenkins CI/CD, Terraform IaC, Ansible automation, Docker runtime, Prometheus TSDB, and Nagios Core health prober.'}
-                </p>
-              </div>
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                  <a
+                    href={isStaticPagesMode() ? 'http://100.58.212.217' : 'http://localhost:80'}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="px-3.5 py-2 rounded-full text-xs font-semibold bw-btn-secondary flex items-center gap-1.5"
+                  >
+                    {isStaticPagesMode() ? 'Live AWS :80' : 'Live Ingress :80'}
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
 
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onOpenProjectDevOps(p, 'overview');
-                }}
-                className="dash-accent-btn px-5 py-2.5 rounded-full text-xs font-bold flex items-center gap-2 cursor-pointer shrink-0 self-start lg:self-auto"
-              >
-                Open Dashboard
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Clean 4-Metric Summary Strip */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--bw-border)]">
-              <div className="py-2 lg:pr-5">
-                <div className="flex items-center gap-1.5 text-xs bw-text-secondary mb-1">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Nagios Core</span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenProjectDevOps(p, 'overview');
+                    }}
+                    className="dash-accent-btn px-5 py-2 rounded-full text-xs font-bold flex items-center gap-2 cursor-pointer"
+                  >
+                    Open Dashboard
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
                 </div>
-                <div className="text-base font-bold bw-text">8 / 8 Hosts UP</div>
-                <span className="text-[11px] bw-text-muted font-mono">Port :8089 Probing</span>
               </div>
 
-              <div className="py-2 lg:px-5">
-                <div className="flex items-center gap-1.5 text-xs bw-text-secondary mb-1">
-                  <Server className="w-3.5 h-3.5" />
-                  <span>AWS EC2</span>
-                </div>
-                <div className="text-base font-bold bw-text font-mono">100.58.212.217</div>
-                <span className="text-[11px] bw-text-muted font-mono">us-east-1</span>
-              </div>
-
-              <div className="py-2 lg:px-5">
-                <div className="flex items-center gap-1.5 text-xs bw-text-secondary mb-1">
-                  <Cloud className="w-3.5 h-3.5" />
-                  <span>Terraform IaC</span>
-                </div>
-                <div className="text-base font-bold bw-text">40 Resources</div>
-                <span className="text-[11px] bw-text-muted font-mono">HCL State Synced</span>
-              </div>
-
-              <div className="py-2 lg:pl-5">
-                <div className="flex items-center gap-1.5 text-xs bw-text-secondary mb-1">
-                  <Terminal className="w-3.5 h-3.5" />
-                  <span>Ansible Roles</span>
-                </div>
-                <div className="text-base font-bold bw-text">v2.16.4 Ready</div>
-                <span className="text-[11px] bw-text-muted font-mono">2 Playbooks Loaded</span>
-              </div>
-            </div>
-
-            {/* Direct Engine Shortcuts */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t bw-border">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="pt-4 mt-4 border-t bw-border flex flex-wrap items-center gap-2">
                 {[
                   { id: 'nagios', label: 'Nagios', icon: ShieldCheck },
                   { id: 'aws-terraform', label: 'Terraform CLI', icon: Server },
@@ -210,7 +195,7 @@ export const RepositoriesView: React.FC<RepositoriesViewProps> = ({
                         e.stopPropagation();
                         onOpenProjectDevOps(p, item.id);
                       }}
-                      className="px-3 py-1.5 rounded-full text-xs font-medium bw-btn-secondary flex items-center gap-1.5 cursor-pointer"
+                      className="px-3 py-1 rounded-full text-xs font-medium bw-btn-secondary flex items-center gap-1.5 cursor-pointer"
                     >
                       <Icon className="w-3.5 h-3.5" />
                       {item.label}
@@ -218,19 +203,70 @@ export const RepositoriesView: React.FC<RepositoriesViewProps> = ({
                   );
                 })}
               </div>
+            </MagicBentoCard>
 
-              <a
-                href={isStaticPagesMode() ? 'http://100.58.212.217' : 'http://localhost:80'}
-                target="_blank"
-                rel="noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="px-3.5 py-1.5 rounded-full text-xs font-semibold bw-btn-secondary flex items-center gap-1.5"
-              >
-                {isStaticPagesMode() ? 'Live AWS :80' : 'Live Ingress :80'}
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
-          </div>
+            {/* 4 Bento Summary Cards (1x1 each) */}
+            {[
+              {
+                tab: 'nagios',
+                title: 'Nagios Core',
+                value: '8 / 8 Hosts UP',
+                sub: 'Port :8089 Probing',
+                icon: ShieldCheck,
+                color: '#10b981'
+              },
+              {
+                tab: 'aws-terraform',
+                title: 'AWS EC2 Cloud',
+                value: '100.58.212.217',
+                sub: 'us-east-1 Compute',
+                icon: Server,
+                color: '#3b82f6'
+              },
+              {
+                tab: 'terraform-iac',
+                title: 'Terraform IaC',
+                value: '40 Resources',
+                sub: 'HCL State Synced',
+                icon: Cloud,
+                color: '#8b5cf6'
+              },
+              {
+                tab: 'ansible',
+                title: 'Ansible Roles',
+                value: 'v2.16.4 Ready',
+                sub: '2 Playbooks Loaded',
+                icon: Terminal,
+                color: '#ec4899'
+              }
+            ].map((stat) => {
+              const Icon = stat.icon;
+              return (
+                <MagicBentoCard
+                  key={stat.tab}
+                  colSpan={1}
+                  rowSpan={1}
+                  onClick={() => onOpenProjectDevOps(p, stat.tab)}
+                  className="p-5"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="w-9 h-9 rounded-xl bw-subtle flex items-center justify-center">
+                      <Icon className="w-4 h-4" style={{ color: stat.color }} />
+                    </div>
+                    <ArrowUpRight className="w-4 h-4 bw-text-muted" />
+                  </div>
+                  <div className="my-auto pt-3 space-y-1">
+                    <span className="text-xs bw-text-secondary">{stat.title}</span>
+                    <div className="text-xl font-bold bw-text font-mono">{stat.value}</div>
+                    <span className="text-[11px] bw-text-muted font-mono block">{stat.sub}</span>
+                  </div>
+                  <div className="pt-2 border-t bw-border text-xs font-semibold text-[var(--dash-accent)]">
+                    Inspect Module &rarr;
+                  </div>
+                </MagicBentoCard>
+              );
+            })}
+          </MagicBento>
         ))}
       </div>
     </div>

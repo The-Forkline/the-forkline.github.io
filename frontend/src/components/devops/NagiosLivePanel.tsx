@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { RefreshCw, ExternalLink, LayoutDashboard, ListFilter, Key } from 'lucide-react';
+import { RefreshCw, ExternalLink, LayoutDashboard, ListFilter, Key, Activity, ShieldCheck, Clock, Radio } from 'lucide-react';
 import { isStaticPagesMode } from '../../services/pagesRuntime';
+import { MagicBento, MagicBentoCard } from '../ui/MagicBento';
 
 interface CheckItem {
   host: string;
@@ -99,40 +100,95 @@ export const NagiosLivePanel: React.FC = () => {
         </div>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 font-mono">
-        <div className="p-5 rounded-xl bw-panel">
-          <span className="text-[11px] bw-text-muted uppercase block tracking-wider mb-1">
-            Monitored Nodes
-          </span>
-          <div className="text-2xl font-black bw-text">{totalHosts}</div>
-          <span className="text-[10px] bw-text-muted mt-1 block">Full Mesh Coverage</span>
-        </div>
+      {/* MagicBento Stats Dashboard */}
+      <MagicBento
+        columns={4}
+        rowHeight={200}
+        gap={12}
+        radius={20}
+        enableBorderGlow={true}
+        enableSpotlight={true}
+        spotlightRadius={300}
+        clickEffect={true}
+      >
+        <MagicBentoCard colSpan={1} rowSpan={1} onClick={() => setActiveTab('table')} className="p-5 font-mono">
+          <div className="flex items-center justify-between">
+            <div className="w-9 h-9 rounded-xl bw-subtle flex items-center justify-center">
+              <ShieldCheck className="w-4 h-4 text-[#8b5cf6]" />
+            </div>
+            <span className="text-[10px] px-2 py-0.5 rounded-full bw-badge font-bold">NODES</span>
+          </div>
+          <div className="my-auto pt-3 space-y-1">
+            <span className="text-[11px] bw-text-muted uppercase tracking-wider block">
+              Monitored Nodes
+            </span>
+            <div className="text-3xl font-black bw-text">{totalHosts}</div>
+            <span className="text-[11px] bw-text-secondary block">Full Mesh Coverage</span>
+          </div>
+          <div className="pt-2 border-t bw-border text-[11px] font-sans font-semibold text-[var(--dash-accent)]">
+            Inspect Matrix &rarr;
+          </div>
+        </MagicBentoCard>
 
-        <div className="p-5 rounded-xl bw-panel">
-          <span className="text-[11px] bw-text-muted uppercase block tracking-wider mb-1">
-            Status
-          </span>
-          <div className="text-2xl font-black bw-text">{hostsUp} / {totalHosts} UP</div>
-          <span className="text-[10px] bw-text-secondary mt-1 block">Passing Checks</span>
-        </div>
+        <MagicBentoCard colSpan={1} rowSpan={1} onClick={handleRecheck} className="p-5 font-mono">
+          <div className="flex items-center justify-between">
+            <div className="w-9 h-9 rounded-xl bw-subtle flex items-center justify-center">
+              <Activity className="w-4 h-4 text-[#10b981]" />
+            </div>
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#10b981]/15 text-[#10b981] font-bold">
+              HEALTHY
+            </span>
+          </div>
+          <div className="my-auto pt-3 space-y-1">
+            <span className="text-[11px] bw-text-muted uppercase tracking-wider block">
+              Status
+            </span>
+            <div className="text-3xl font-black bw-text">{hostsUp} / {totalHosts} UP</div>
+            <span className="text-[11px] bw-text-secondary block">Passing Synthetic Checks</span>
+          </div>
+          <div className="pt-2 border-t bw-border text-[11px] font-sans font-semibold text-[var(--dash-accent)]">
+            Trigger Recheck &rarr;
+          </div>
+        </MagicBentoCard>
 
-        <div className="p-5 rounded-xl bw-panel">
-          <span className="text-[11px] bw-text-muted uppercase block tracking-wider mb-1">
-            Avg Probe Latency
-          </span>
-          <div className="text-2xl font-black bw-text">~1.4 ms</div>
-          <span className="text-[10px] bw-text-muted mt-1 block">Synthetic Probes</span>
-        </div>
+        <MagicBentoCard colSpan={1} rowSpan={1} onClick={() => setActiveTab('dashboard')} className="p-5 font-mono">
+          <div className="flex items-center justify-between">
+            <div className="w-9 h-9 rounded-xl bw-subtle flex items-center justify-center">
+              <Clock className="w-4 h-4 text-[#3b82f6]" />
+            </div>
+            <span className="text-[10px] px-2 py-0.5 rounded-full bw-badge font-bold">LATENCY</span>
+          </div>
+          <div className="my-auto pt-3 space-y-1">
+            <span className="text-[11px] bw-text-muted uppercase tracking-wider block">
+              Avg Probe Latency
+            </span>
+            <div className="text-3xl font-black bw-text">~1.4 ms</div>
+            <span className="text-[11px] bw-text-secondary block">HTTP Health Sweeps</span>
+          </div>
+          <div className="pt-2 border-t bw-border text-[11px] font-sans font-semibold text-[var(--dash-accent)]">
+            View Web Console &rarr;
+          </div>
+        </MagicBentoCard>
 
-        <div className="p-5 rounded-xl bw-panel">
-          <span className="text-[11px] bw-text-muted uppercase block tracking-wider mb-1">
-            Check Frequency
-          </span>
-          <div className="text-2xl font-black bw-text">1.5s</div>
-          <span className="text-[10px] bw-text-muted mt-1 block">Automated Watchdog</span>
-        </div>
-      </div>
+        <MagicBentoCard colSpan={1} rowSpan={1} onClick={() => setActiveTab('info')} className="p-5 font-mono">
+          <div className="flex items-center justify-between">
+            <div className="w-9 h-9 rounded-xl bw-subtle flex items-center justify-center">
+              <Radio className="w-4 h-4 text-[#ec4899]" />
+            </div>
+            <span className="text-[10px] px-2 py-0.5 rounded-full bw-badge font-bold">DAEMON</span>
+          </div>
+          <div className="my-auto pt-3 space-y-1">
+            <span className="text-[11px] bw-text-muted uppercase tracking-wider block">
+              Check Frequency
+            </span>
+            <div className="text-3xl font-black bw-text">1.5s</div>
+            <span className="text-[11px] bw-text-secondary block">Automated Watchdog :8089</span>
+          </div>
+          <div className="pt-2 border-t bw-border text-[11px] font-sans font-semibold text-[var(--dash-accent)]">
+            View Credentials &rarr;
+          </div>
+        </MagicBentoCard>
+      </MagicBento>
 
       {/* Tabs */}
       <div className="p-1 rounded-xl bw-subtle inline-flex flex-wrap items-center gap-1 text-xs">
@@ -194,25 +250,41 @@ export const NagiosLivePanel: React.FC = () => {
                   {hostsUp} / {totalHosts} HOSTS PASSING
                 </span>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <MagicBento
+                columns={4}
+                rowHeight={200}
+                gap={12}
+                radius={20}
+                enableBorderGlow={true}
+                enableSpotlight={true}
+                spotlightRadius={300}
+                clickEffect={true}
+              >
                 {(report?.checks || []).map((c, idx) => (
-                  <div key={idx} className="p-4 rounded-lg bw-subtle flex items-center justify-between text-xs">
-                    <div>
-                      <div className="font-bold bw-text flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bw-dot" />
-                        {c.host}
-                      </div>
-                      <div className="text-[11px] bw-text-muted mt-0.5">{c.url}</div>
-                    </div>
-                    <div className="text-right">
-                      <span className="px-2 py-0.5 rounded bw-badge-solid text-[10px] font-bold">
+                  <MagicBentoCard
+                    key={idx}
+                    colSpan={1}
+                    rowSpan={1}
+                    onClick={() => setActiveTab('table')}
+                    className="p-5 text-xs"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#10b981]" />
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#10b981]/15 text-[#10b981] text-[10px] font-bold">
                         {c.status}
                       </span>
-                      <div className="text-[10px] bw-text-secondary mt-1">{c.latency_ms} ms</div>
                     </div>
-                  </div>
+                    <div className="my-auto pt-2 space-y-1">
+                      <div className="font-bold bw-text text-sm">{c.host}</div>
+                      <div className="text-[11px] bw-text-muted truncate">{c.url}</div>
+                    </div>
+                    <div className="pt-2 border-t bw-border flex items-center justify-between text-[11px] bw-text-secondary">
+                      <span>HTTP {c.http_code}</span>
+                      <span className="font-bold bw-text">{c.latency_ms} ms</span>
+                    </div>
+                  </MagicBentoCard>
                 ))}
-              </div>
+              </MagicBento>
             </div>
           ) : (
             <div className="rounded-xl bw-panel overflow-hidden p-1 h-[720px]">
@@ -241,22 +313,25 @@ export const NagiosLivePanel: React.FC = () => {
             </thead>
             <tbody className="bw-divider-y font-mono">
               {report?.checks ? (
-                report.checks.map((item, idx) => (
+                report.checks.map((item, idx) => {
+                  const isUp = item.status === 'OK' || item.status === 'UP';
+                  return (
                   <tr key={idx} className="bw-row transition-colors">
                     <td className="py-3.5 px-5 font-semibold bw-text flex items-center gap-2.5">
-                      <span className={`w-2 h-2 rounded-full ${item.status === 'OK' ? 'bw-dot' : 'bw-dot-muted'}`} />
+                      <span className={`w-2 h-2 rounded-full ${isUp ? 'bw-dot' : 'bw-dot-muted'}`} />
                       {item.host}
                     </td>
                     <td className="py-3.5 px-5 bw-text-secondary text-[11px]">{item.url}</td>
                     <td className="py-3.5 px-5">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${item.status === 'OK' ? 'bw-badge-solid' : 'bw-badge'}`}>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${isUp ? 'bg-[#10b981]/15 text-[#10b981]' : 'bg-[#ef4444]/15 text-[#ef4444]'}`}>
                         {item.status}
                       </span>
                     </td>
                     <td className="py-3.5 px-5 bw-text font-semibold">{item.latency_ms} ms</td>
-                    <td className="py-3.5 px-5 bw-text-secondary">HTTP {item.http_code} {item.status === 'OK' ? 'OK' : ''}</td>
+                    <td className="py-3.5 px-5 bw-text-secondary">HTTP {item.http_code} {isUp ? 'OK' : ''}</td>
                   </tr>
-                ))
+                  );
+                })
               ) : (
                 <tr>
                   <td colSpan={5} className="py-8 text-center bw-text-muted">

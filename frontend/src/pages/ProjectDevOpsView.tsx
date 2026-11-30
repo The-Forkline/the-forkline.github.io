@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 
 import ProjectOverviewDashboard from '../components/devops/ProjectOverviewDashboard';
+import { MagicBento, MagicBentoCard } from '../components/ui/MagicBento';
 import NagiosLivePanel from '../components/devops/NagiosLivePanel';
 import TerraformLivePanel from '../components/devops/TerraformLivePanel';
 import AnsibleLivePanel from '../components/devops/AnsibleLivePanel';
@@ -124,24 +125,37 @@ export const ProjectDevOpsView: React.FC<ProjectDevOpsViewProps> = ({
               </a>
             </div>
             {isStaticPagesMode() ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 font-mono">
-                <div className="p-6 dash-card space-y-2">
-                  <span className="text-xs bw-text-muted uppercase font-bold">Ingress Throughput</span>
-                  <div className="text-3xl font-black bw-text">142.8 req/s</div>
-                </div>
-                <div className="p-6 dash-card space-y-2">
-                  <span className="text-xs bw-text-muted uppercase font-bold">P99 Endpoint Latency</span>
-                  <div className="text-3xl font-black bw-text">1.42 ms</div>
-                </div>
-                <div className="p-6 dash-card space-y-2">
-                  <span className="text-xs bw-text-muted uppercase font-bold">Cluster Error Rate</span>
-                  <div className="text-3xl font-black bw-text">0.00%</div>
-                </div>
-                <div className="p-6 dash-card space-y-2">
-                  <span className="text-xs bw-text-muted uppercase font-bold">Prometheus Datasource</span>
-                  <div className="text-3xl font-black bw-text">5s Interval</div>
-                </div>
-              </div>
+              <MagicBento
+                columns={4}
+                rowHeight={200}
+                gap={12}
+                radius={20}
+                enableBorderGlow={true}
+                enableSpotlight={true}
+                spotlightRadius={300}
+                clickEffect={true}
+                className="font-mono"
+              >
+                {[
+                  { title: 'Ingress Throughput', val: '142.8 req/s', sub: 'Peak Nginx Worker Pool', tag: 'TRAFFIC' },
+                  { title: 'P99 Endpoint Latency', val: '1.42 ms', sub: 'Blue / Green Upstream', tag: 'LATENCY' },
+                  { title: 'Cluster Error Rate', val: '0.00%', sub: 'HTTP 5xx Fault Count: 0', tag: 'SLA' },
+                  { title: 'Prometheus Datasource', val: '5s Interval', sub: 'TSDB Scrape Pipeline', tag: 'TSDB' }
+                ].map((metric) => (
+                  <MagicBentoCard key={metric.title} colSpan={1} rowSpan={1} className="p-6">
+                    <span className="text-[10px] px-2.5 py-0.5 rounded-full bw-badge w-fit font-bold">
+                      {metric.tag}
+                    </span>
+                    <div className="my-auto pt-3 space-y-1">
+                      <span className="text-xs bw-text-muted uppercase font-bold block">{metric.title}</span>
+                      <div className="text-3xl font-black bw-text">{metric.val}</div>
+                    </div>
+                    <span className="text-[11px] bw-text-secondary pt-2 border-t bw-border">
+                      {metric.sub}
+                    </span>
+                  </MagicBentoCard>
+                ))}
+              </MagicBento>
             ) : (
               <div className="dash-card overflow-hidden h-[680px] p-1">
                 <iframe
