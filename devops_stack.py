@@ -581,31 +581,31 @@ class NagiosHandler(BaseHTTPRequestHandler):
 <title>Nagios Core — Cloud Infrastructure Monitor</title>
 <style>
 * {{ box-sizing: border-box; }}
-body {{ background: #000000; color: #e4e4e7; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; margin: 0; padding: 0; display: flex; height: 100vh; overflow: hidden; }}
-a {{ color: #ffffff; text-decoration: none; }}
+body {{ background: #050308; color: #f5f0ff; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; margin: 0; padding: 0; display: flex; height: 100vh; overflow: hidden; }}
+a {{ color: #c084fc; text-decoration: none; }}
 a:hover {{ text-decoration: underline; }}
-.sidebar {{ width: 220px; background: #09090b; border-right: 1px solid #27272a; padding: 16px 12px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; flex-shrink: 0; }}
-.brand {{ font-family: monospace; font-size: 13px; font-weight: bold; color: #ffffff; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #27272a; padding-bottom: 12px; }}
-.brand span {{ color: #ffffff; }}
+.sidebar {{ width: 220px; background: #0a0710; border-right: 1px solid #2c2042; padding: 16px 12px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; flex-shrink: 0; }}
+.brand {{ font-family: monospace; font-size: 13px; font-weight: bold; color: #f5f0ff; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #2c2042; padding-bottom: 12px; }}
+.brand span {{ color: #c084fc; }}
 .nav-section {{ margin-top: 8px; }}
-.nav-title {{ font-size: 10px; font-weight: bold; text-transform: uppercase; color: #71717a; letter-spacing: 0.08em; margin-bottom: 6px; font-family: monospace; }}
-.nav-item {{ padding: 6px 10px; border-radius: 8px; color: #a1a1aa; cursor: pointer; display: flex; justify-content: space-between; font-size: 11px; border: 1px solid transparent; }}
-.nav-item:hover, .nav-item.active {{ background: #ffffff; border-color: #ffffff; color: #000000; font-weight: bold; }}
-.main {{ flex: 1; overflow-y: auto; padding: 22px; background: #000000; }}
-.header {{ display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #27272a; padding-bottom: 14px; margin-bottom: 18px; }}
-.title {{ font-size: 17px; font-weight: 800; color: #fff; font-family: monospace; }}
+.nav-title {{ font-size: 10px; font-weight: bold; text-transform: uppercase; color: #7d6d9e; letter-spacing: 0.08em; margin-bottom: 6px; font-family: monospace; }}
+.nav-item {{ padding: 6px 10px; border-radius: 10px; color: #b4a5d4; cursor: pointer; display: flex; justify-content: space-between; font-size: 11px; border: 1px solid transparent; }}
+.nav-item:hover, .nav-item.active {{ background: #251b39; border-color: #7c3aed; color: #ffffff; font-weight: bold; }}
+.main {{ flex: 1; overflow-y: auto; padding: 22px; background: radial-gradient(ellipse 75% 45% at 20% 0%, rgba(124, 58, 237, 0.16), transparent 60%), radial-gradient(rgba(192, 132, 252, 0.07) 1px, transparent 1px) 0 0 / 22px 22px, #050308; }}
+.header {{ display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2c2042; padding-bottom: 14px; margin-bottom: 18px; }}
+.title {{ font-size: 17px; font-weight: 800; color: #f7f3ff; font-family: monospace; }}
 .stats-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }}
-.stat-card {{ background: #09090b; border: 1px solid #27272a; border-radius: 10px; padding: 14px; font-family: monospace; }}
-.stat-card .label {{ font-size: 10px; color: #a1a1aa; text-transform: uppercase; margin-bottom: 4px; }}
-.stat-card .val {{ font-size: 22px; font-weight: bold; color: #fff; }}
-table {{ width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 12px; font-family: monospace; font-size: 11px; background: #09090b; border: 1px solid #27272a; border-radius: 10px; overflow: hidden; }}
-th, td {{ padding: 10px 12px; border-bottom: 1px solid #27272a; text-align: left; }}
-th {{ background: #111113; color: #a1a1aa; font-size: 10px; text-transform: uppercase; }}
-tr:hover {{ background: #18181b; }}
-.ok {{ color: #ffffff; font-weight: bold; }}
-.crit {{ color: #a1a1aa; font-weight: bold; }}
-.btn {{ background: #09090b; border: 1px solid #27272a; color: #ffffff; padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 11px; font-family: monospace; }}
-.btn:hover {{ border-color: #ffffff; background: #18181b; }}
+.stat-card {{ background: linear-gradient(165deg, rgba(31, 21, 51, 0.78), #120f17); border: 1px solid #2c2042; border-radius: 14px; padding: 14px; font-family: monospace; }}
+.stat-card .label {{ font-size: 10px; color: #b4a5d4; text-transform: uppercase; margin-bottom: 4px; }}
+.stat-card .val {{ font-size: 22px; font-weight: bold; color: #f7f3ff; }}
+table {{ width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 12px; font-family: monospace; font-size: 11px; background: #120f17; border: 1px solid #2c2042; border-radius: 14px; overflow: hidden; }}
+th, td {{ padding: 10px 12px; border-bottom: 1px solid #2c2042; text-align: left; }}
+th {{ background: #191325; color: #b4a5d4; font-size: 10px; text-transform: uppercase; }}
+tr:hover {{ background: #251b39; }}
+.ok {{ color: #c084fc; font-weight: bold; }}
+.crit {{ color: #f472b6; font-weight: bold; }}
+.btn {{ background: #191325; border: 1px solid #2c2042; color: #f7f3ff; padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 11px; font-family: monospace; transition: all 0.2s ease; }}
+.btn:hover {{ border-color: #c084fc; background: #251b39; box-shadow: 0 0 14px rgba(192, 132, 252, 0.35); }}
 </style>
 </head>
 <body>
@@ -643,7 +643,7 @@ tr:hover {{ background: #18181b; }}
     </div>
     <div style="display: flex; gap: 8px;">
       <button class="btn" onclick="location.reload()">Refresh Matrix</button>
-      <button class="btn" onclick="fetch('/api/nagios/recheck', {{method:'POST'}}).then(()=>location.reload())" style="background:#ffffff; color:#000000; border-color:#ffffff; font-weight:bold;">Force Recheck</button>
+      <button class="btn" onclick="fetch('/api/nagios/recheck', {{method:'POST'}}).then(()=>location.reload())" style="background:linear-gradient(135deg,#7c3aed,#a855f7); color:#ffffff; border-color:#c084fc; font-weight:bold;">Force Recheck</button>
     </div>
   </div>
 

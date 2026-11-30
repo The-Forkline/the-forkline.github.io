@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { ThemeSwitchRow } from '../../context/ThemeContext';
 import { isStaticPagesMode } from '../../services/pagesRuntime';
+import { BorderGlow } from '../ui/BorderGlow';
 
 interface SidebarProps {
   activeView: 'repositories' | 'project';
@@ -87,9 +88,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Top Brand + Primary Navigation */}
       <div className="space-y-5">
         <div
-          className={`flex items-center ${
-            collapsed ? 'justify-center px-1' : 'justify-between px-2'
-          } h-9`}
+          className={`flex items-center ${collapsed ? 'justify-center px-1' : 'justify-between px-2'
+            } h-9`}
         >
           {!collapsed && (
             <button
@@ -97,7 +97,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={onSelectOverview}
               className="flex items-center gap-2.5 cursor-pointer text-left"
             >
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#3b82f6] to-[#8b5cf6] text-white flex items-center justify-center font-black text-xs tracking-tighter">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#7c3aed] via-[#9333ea] to-[#c084fc] text-white flex items-center justify-center font-black text-xs tracking-tighter shadow-md shadow-[#7c3aed]/30">
                 F/
               </div>
               <span className="font-bold tracking-tight bw-text text-base">Forkline</span>
@@ -137,30 +137,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 type="button"
                 onClick={() => handleNavClick(item.id)}
                 title={collapsed ? item.label : undefined}
-                className={`w-full flex items-center ${
-                  collapsed ? 'justify-center px-2 py-2.5' : 'justify-between px-3.5 py-2.5'
-                } rounded-full text-xs transition-colors cursor-pointer ${
-                  active
+                className={`w-full flex items-center ${collapsed ? 'justify-center px-2 py-2.5' : 'justify-between px-3.5 py-2.5'
+                  } rounded-full text-xs transition-colors cursor-pointer ${active
                     ? 'bg-[var(--bw-hover)] bw-text font-semibold'
                     : 'bw-text-secondary bw-row font-medium'
-                }`}
+                  }`}
               >
                 <span className="flex items-center gap-3 truncate">
                   <Icon
-                    className={`w-4 h-4 shrink-0 ${
-                      active ? 'bw-text' : 'bw-text-muted'
-                    }`}
+                    className={`w-4 h-4 shrink-0 ${active ? 'bw-text' : 'bw-text-muted'
+                      }`}
                   />
                   {!collapsed && <span className="truncate">{item.label}</span>}
                 </span>
 
                 {!collapsed && item.badge && (
                   <span
-                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md ${
-                      active
-                        ? 'bw-text-secondary bg-[var(--bw-panel)]'
-                        : 'bw-text-muted'
-                    }`}
+                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md ${active
+                      ? 'bw-text-secondary bg-[var(--bw-panel)]'
+                      : 'bw-text-muted'
+                      }`}
                   >
                     {item.badge}
                   </span>
@@ -176,9 +172,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           type="button"
           onClick={openAiAssistant}
-          className={`w-full flex items-center ${
-            collapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3 py-2'
-          } rounded-xl text-xs font-medium bw-text-secondary bw-row cursor-pointer transition-colors`}
+          className={`w-full flex items-center ${collapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3 py-2'
+            } rounded-xl text-xs font-medium bw-text-secondary bw-row cursor-pointer transition-colors`}
         >
           <HelpCircle className="w-4 h-4 shrink-0" />
           {!collapsed && <span>Help &amp; AI Pilot</span>}
@@ -187,38 +182,47 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <ThemeSwitchRow collapsed={collapsed} />
 
         {!collapsed && (
-          <div className="dash-contrast-card p-4 mt-2 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#7c5cff] text-white tracking-wide">
-                AWS LIVE
-              </span>
-              <span className="text-[10px] font-mono opacity-60">us-east-1</span>
-            </div>
-
-            <div>
-              <div className="text-lg font-extrabold tracking-tight leading-tight font-mono">
-                100.58.212.217
+          <BorderGlow
+            edgeSensitivity={30}
+            glowColor="40 80 80"
+            backgroundColor="#120F17"
+            borderRadius={20}
+            glowRadius={40}
+            glowIntensity={1.0}
+            coneSpread={25}
+            animated={false}
+            colors={['#c084fc', '#f472b6', '#38bdf8']}
+            className="mt-2"
+          >
+            <div className="dash-contrast-card border-0 p-4 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#7c3aed] text-white tracking-wide">
+                  AWS LIVE
+                </span>
+                <span className="text-[10px] font-mono opacity-65">us-east-1</span>
               </div>
-              <p className="text-[11px] opacity-65 mt-0.5">
-                40 Terraform Res &bull; 8/8 UP
-              </p>
-            </div>
 
-            <a
-              href={liveHref}
-              target="_blank"
-              rel="noreferrer"
-              data-border-glow="true"
-              className="border-glow-btn w-full py-2 px-3 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-opacity hover:opacity-90"
-              style={{
-                backgroundColor: 'var(--bw-panel)',
-                color: 'var(--bw-text)'
-              }}
-            >
-              <span>Open Live :80</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
-          </div>
+              <div>
+                <div className="text-lg font-extrabold tracking-tight leading-tight font-mono">
+                  100.58.212.217
+                </div>
+                <p className="text-[11px] opacity-70 mt-0.5">
+                  40 Terraform Res &bull; 8/8 UP
+                </p>
+              </div>
+
+              <a
+                href={liveHref}
+                target="_blank"
+                rel="noreferrer"
+                data-border-glow="true"
+                className="border-glow-btn dash-accent-btn w-full py-2 px-3 rounded-full text-xs font-bold flex items-center justify-center gap-1.5"
+              >
+                <span>Open Live :80</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+          </BorderGlow>
         )}
       </div>
     </div>
@@ -228,9 +232,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <>
       {/* Desktop Sticky Sidebar */}
       <aside
-        className={`hidden md:block shrink-0 bw-nav border-r bw-border sticky top-0 h-screen overflow-y-auto no-scrollbar transition-all duration-150 ${
-          collapsed ? 'w-[74px]' : 'w-[240px]'
-        }`}
+        className={`hidden md:block shrink-0 bw-nav border-r bw-border sticky top-0 h-screen overflow-y-auto no-scrollbar transition-all duration-150 ${collapsed ? 'w-[74px]' : 'w-[240px]'
+          }`}
       >
         {sidebarBody}
       </aside>

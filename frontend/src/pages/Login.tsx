@@ -41,7 +41,7 @@ export const Login: React.FC<LoginProps> = ({ onSwitchToSignup }) => {
 
       <div className="w-full max-w-md p-8 dash-card space-y-6">
         <div className="text-center space-y-2">
-          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#3b82f6] to-[#8b5cf6] text-white font-black text-sm mx-auto flex items-center justify-center">
+          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#7c3aed] via-[#9333ea] to-[#c084fc] text-white font-black text-sm mx-auto flex items-center justify-center shadow-lg shadow-[#7c3aed]/35">
             F/
           </div>
           <h1 className="text-2xl font-black bw-text tracking-tight">FORKLINE</h1>

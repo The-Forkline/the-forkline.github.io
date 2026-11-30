@@ -41,31 +41,68 @@ export const DEFAULT_BORDER_GLOW_CONFIG = {
   colors: ['#c084fc', '#f472b6', '#38bdf8']
 };
 
+interface GlowAnimState {
+  currentAngle: number;
+  targetAngle: number;
+  currentProx: number;
+  targetProx: number;
+  currentX: number;
+  targetX: number;
+  currentY: number;
+  targetY: number;
+  initialized: boolean;
+}
+
+/**
+ * Computes pointer angle (0deg = top center, clockwise) and edge proximity [0..1]
+ * both when hovering INSIDE and AROUND the element's perimeter (`outerMarginPx`).
+ */
 export function computePointerEdgeMetrics(
   el: HTMLElement,
   clientX: number,
   clientY: number,
-  edgeSensitivity = 30
-): { angle: number; proximity: number } {
+  edgeSensitivity = 30,
+  outerMarginPx = 96
+): { angle: number; proximity: number; relX: number; relY: number } {
   const rect = el.getBoundingClientRect();
   const w = Math.max(rect.width, 1);
   const h = Math.max(rect.height, 1);
   const x = clientX - rect.left;
   const y = clientY - rect.top;
-  const dx = x - w / 2;
-  const dy = y - h / 2;
+  const dxCenter = x - w / 2;
+  const dyCenter = y - h / 2;
 
-  const angle = ((Math.atan2(dy, dx) * 180) / Math.PI + 90 + 360) % 360;
+  const angle = ((Math.atan2(dyCenter, dxCenter) * 180) / Math.PI + 90 + 360) % 360;
+  const relX = Math.max(-25, Math.min(125, (x / w) * 100));
+  const relY = Math.max(-25, Math.min(125, (y / h) * 100));
 
-  const kx = dx !== 0 ? w / 2 / Math.abs(dx) : Infinity;
-  const ky = dy !== 0 ? h / 2 / Math.abs(dy) : Infinity;
+  // Distance outside the rectangle (0 when inside)
+  const outX = Math.max(rect.left - clientX, 0, clientX - rect.right);
+  const outY = Math.max(rect.top - clientY, 0, clientY - rect.bottom);
+  const outDist = Math.hypot(outX, outY);
+
+  if (outDist > 0) {
+    // Cursor is AROUND the exterior of the element — smooth magnetic perimeter ramp
+    const outerProx = outDist <= outerMarginPx ? 1 - outDist / outerMarginPx : 0;
+    return {
+      angle,
+      proximity: Math.max(0, Math.min(1, outerProx * 0.92)),
+      relX,
+      relY
+    };
+  }
+
+  // Cursor is inside the element — ramp toward edges based on edgeSensitivity
+  const kx = dxCenter !== 0 ? w / 2 / Math.abs(dxCenter) : Infinity;
+  const ky = dyCenter !== 0 ? h / 2 / Math.abs(dyCenter) : Infinity;
   const minK = Math.min(kx, ky);
   const edgeRatio = Number.isFinite(minK) && minK > 0 ? Math.min(1, 1 / minK) : 0;
 
   const minDim = Math.min(w, h);
   let proximity = 0;
-  if (minDim <= 72) {
-    proximity = Math.min(1, 0.58 + edgeRatio * 0.42);
+  if (minDim <= 76) {
+    // Small & medium buttons glow crisply everywhere hovered, brightest near edge
+    proximity = Math.min(1, 0.72 + edgeRatio * 0.28);
   } else {
     const startRatio = Math.max(0, Math.min(0.85, edgeSensitivity / 100));
     proximity = Math.max(
@@ -74,67 +111,199 @@ export function computePointerEdgeMetrics(
     );
   }
 
-  return { angle, proximity };
+  return { angle, proximity, relX, relY };
 }
 
 export function applyBorderGlowVars(
   el: HTMLElement,
   angle: number,
-  proximity: number
+  proximity: number,
+  relX = 50,
+  relY = 50
 ) {
-  el.style.setProperty('--cursor-angle', `${angle.toFixed(1)}deg`);
+  el.style.setProperty('--cursor-angle', `${angle.toFixed(2)}deg`);
   el.style.setProperty('--edge-proximity', proximity.toFixed(3));
+  el.style.setProperty('--cursor-x', `${relX.toFixed(1)}%`);
+  el.style.setProperty('--cursor-y', `${relY.toFixed(1)}%`);
+}
+
+function stepGlowAnimation(state: GlowAnimState): boolean {
+  if (!state.initialized) {
+    state.currentAngle = state.targetAngle;
+    state.currentProx = state.targetProx;
+    state.currentX = state.targetX;
+    state.currentY = state.targetY;
+    state.initialized = true;
+    return true;
+  }
+
+  // Shortest-path angular interpolation so 359deg -> 1deg never spins backwards
+  const angleDelta = ((state.targetAngle - state.currentAngle + 540) % 360) - 180;
+  const proxDelta = state.targetProx - state.currentProx;
+  const xDelta = state.targetX - state.currentX;
+  const yDelta = state.targetY - state.currentY;
+
+  state.currentAngle = (state.currentAngle + angleDelta * 0.26 + 360) % 360;
+  state.currentProx += proxDelta * 0.22;
+  state.currentX += xDelta * 0.24;
+  state.currentY += yDelta * 0.24;
+
+  const stillMoving =
+    Math.abs(angleDelta) > 0.25 ||
+    Math.abs(proxDelta) > 0.005 ||
+    Math.abs(xDelta) > 0.2 ||
+    Math.abs(yDelta) > 0.2;
+
+  if (!stillMoving) {
+    state.currentAngle = state.targetAngle;
+    state.currentProx = state.targetProx;
+    state.currentX = state.targetX;
+    state.currentY = state.targetY;
+  }
+
+  return stillMoving;
 }
 
 /**
- * Installs a single delegated pointer listener so every interactive button
- * (.bw-btn-primary, .bw-btn-secondary, .dash-accent-btn, [data-border-glow])
- * receives cursor-angle and edge-proximity CSS variables smoothly.
+ * Delegated proximity & spring-angle animator for ALL buttons big & small.
+ * Tracks cursor movement both INSIDE and AROUND (up to 96px exterior) interactive buttons,
+ * animating `--cursor-angle` smoothly around the perimeter at 60fps.
  */
 export function useGlobalButtonBorderGlow() {
   useEffect(() => {
-    let activeTarget: HTMLElement | null = null;
+    const states = new Map<HTMLElement, GlowAnimState>();
+    let rafId: number | null = null;
 
-    const handlePointerMove = (e: PointerEvent) => {
-      const target = e.target as HTMLElement | null;
-      const btn = target?.closest<HTMLElement>(
-        '[data-border-glow="true"], .bw-btn-primary, .bw-btn-secondary, .dash-accent-btn'
-      );
+    const tick = () => {
+      let anyActive = false;
 
-      if (activeTarget && activeTarget !== btn) {
-        activeTarget.style.setProperty('--edge-proximity', '0');
-        activeTarget = null;
+      states.forEach((state, el) => {
+        if (!el.isConnected) {
+          states.delete(el);
+          return;
+        }
+        const moving = stepGlowAnimation(state);
+        applyBorderGlowVars(
+          el,
+          state.currentAngle,
+          state.currentProx,
+          state.currentX,
+          state.currentY
+        );
+
+        if (!moving && state.currentProx <= 0.008) {
+          el.style.setProperty('--edge-proximity', '0');
+          states.delete(el);
+        } else if (moving) {
+          anyActive = true;
+        }
+      });
+
+      if (anyActive) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        rafId = null;
       }
-
-      if (!btn || (btn as HTMLButtonElement).disabled) return;
-      activeTarget = btn;
-
-      const sensitivityAttr = btn.getAttribute('data-edge-sensitivity');
-      const sensitivity = sensitivityAttr ? Number(sensitivityAttr) : 30;
-      const { angle, proximity } = computePointerEdgeMetrics(
-        btn,
-        e.clientX,
-        e.clientY,
-        sensitivity
-      );
-      applyBorderGlowVars(btn, angle, proximity);
     };
 
-    const handlePointerLeave = () => {
-      if (activeTarget) {
-        activeTarget.style.setProperty('--edge-proximity', '0');
-        activeTarget = null;
+    const scheduleTick = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(tick);
       }
+    };
+
+    const selector =
+      '[data-border-glow="true"], .bw-btn-primary, .bw-btn-secondary, .dash-accent-btn, .border-glow-btn';
+
+    const handlePointerMove = (e: PointerEvent) => {
+      const elements = document.querySelectorAll<HTMLElement>(selector);
+      const px = e.clientX;
+      const py = e.clientY;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const margin = 96;
+
+      elements.forEach((el) => {
+        if ((el as HTMLButtonElement).disabled) return;
+        // Skip standalone container cards that manage their own internal padding sensitivity unless close
+        const isContainer = el.classList.contains('border-glow-card');
+        const rect = el.getBoundingClientRect();
+
+        // Quick viewport & coarse bounding cull
+        if (
+          rect.width === 0 ||
+          rect.height === 0 ||
+          rect.bottom < -margin ||
+          rect.top > vh + margin ||
+          rect.right < -margin ||
+          rect.left > vw + margin
+        ) {
+          return;
+        }
+
+        const outX = Math.max(rect.left - px, 0, px - rect.right);
+        const outY = Math.max(rect.top - py, 0, py - rect.bottom);
+        const outDist = Math.hypot(outX, outY);
+
+        if (outDist > (isContainer ? 56 : margin)) {
+          const prev = states.get(el);
+          if (prev) {
+            prev.targetProx = 0;
+            scheduleTick();
+          }
+          return;
+        }
+
+        const sensitivityAttr = el.getAttribute('data-edge-sensitivity');
+        const sensitivity = sensitivityAttr ? Number(sensitivityAttr) : 30;
+        const { angle, proximity, relX, relY } = computePointerEdgeMetrics(
+          el,
+          px,
+          py,
+          sensitivity,
+          isContainer ? 56 : margin
+        );
+
+        let st = states.get(el);
+        if (!st) {
+          st = {
+            currentAngle: angle,
+            targetAngle: angle,
+            currentProx: 0,
+            targetProx: proximity,
+            currentX: relX,
+            targetX: relX,
+            currentY: relY,
+            targetY: relY,
+            initialized: true
+          };
+          states.set(el, st);
+        } else {
+          st.targetAngle = angle;
+          st.targetProx = proximity;
+          st.targetX = relX;
+          st.targetY = relY;
+        }
+        scheduleTick();
+      });
+    };
+
+    const handleClear = () => {
+      states.forEach((st) => {
+        st.targetProx = 0;
+      });
+      scheduleTick();
     };
 
     document.addEventListener('pointermove', handlePointerMove, { passive: true });
-    document.addEventListener('pointercancel', handlePointerLeave);
-    window.addEventListener('blur', handlePointerLeave);
+    document.addEventListener('pointerleave', handleClear);
+    window.addEventListener('blur', handleClear);
 
     return () => {
       document.removeEventListener('pointermove', handlePointerMove);
-      document.removeEventListener('pointercancel', handlePointerLeave);
-      window.removeEventListener('blur', handlePointerLeave);
+      document.removeEventListener('pointerleave', handleClear);
+      window.removeEventListener('blur', handleClear);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, []);
 }
@@ -160,13 +329,13 @@ export const BorderGlow: React.FC<BorderGlowProps> = ({
     (e: React.PointerEvent<HTMLDivElement>) => {
       const el = ref.current;
       if (!el) return;
-      const { angle, proximity } = computePointerEdgeMetrics(
+      const { angle, proximity, relX, relY } = computePointerEdgeMetrics(
         el,
         e.clientX,
         e.clientY,
         edgeSensitivity
       );
-      applyBorderGlowVars(el, angle, proximity);
+      applyBorderGlowVars(el, angle, proximity, relX, relY);
     },
     [edgeSensitivity]
   );
@@ -174,7 +343,7 @@ export const BorderGlow: React.FC<BorderGlowProps> = ({
   const handlePointerLeave = useCallback(() => {
     const el = ref.current;
     if (!el) return;
-    el.style.setProperty('--edge-proximity', animated ? '0.65' : '0');
+    el.style.setProperty('--edge-proximity', animated ? '0.8' : '0');
   }, [animated]);
 
   const c0 = colors[0] || '#c084fc';
