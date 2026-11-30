@@ -7,6 +7,7 @@ export interface MagicBentoProps {
   radius?: number;
   enableBorderGlow?: boolean;
   enableSpotlight?: boolean;
+  enableTilt?: boolean;
   spotlightRadius?: number;
   clickEffect?: boolean;
   glowColor?: string;
@@ -34,6 +35,17 @@ const ROW_SPAN_CLASS: Record<number, string> = {
   1: 'row-span-1',
   2: 'row-span-1 lg:row-span-2'
 };
+
+interface TiltState {
+  rx: number;
+  ry: number;
+  tx: number;
+  ty: number;
+  targetRx: number;
+  targetRy: number;
+  targetTx: number;
+  targetTy: number;
+}
 
 export const MagicBentoCard: React.FC<MagicBentoCardProps> = ({
   colSpan = 1,
@@ -63,11 +75,12 @@ export const MagicBento: React.FC<MagicBentoProps> = ({
   rowHeight = 200,
   gap = 12,
   radius = 20,
-  enableBorderGlow = false,
+  enableBorderGlow = true,
   enableSpotlight = false,
+  enableTilt = true,
   spotlightRadius = 300,
   clickEffect = false,
-  glowColor = '109, 40, 217',
+  glowColor = '126, 34, 206',
   className = '',
   children
 }) => {
@@ -78,10 +91,86 @@ export const MagicBento: React.FC<MagicBentoProps> = ({
     const grid = gridRef.current;
     if (!grid) return;
 
+    const tiltStates = new Map<HTMLElement, TiltState>();
+    let rafId: number | null = null;
+
+    const tickTilt = () => {
+      let anyMoving = false;
+      tiltStates.forEach((st, card) => {
+        if (!card.isConnected) {
+          tiltStates.delete(card);
+          return;
+        }
+
+        const drx = st.targetRx - st.rx;
+        const dry = st.targetRy - st.ry;
+        const dtx = st.targetTx - st.tx;
+        const dty = st.targetTy - st.ty;
+
+        st.rx += drx * 0.2;
+        st.ry += dry * 0.2;
+        st.tx += dtx * 0.2;
+        st.ty += dty * 0.2;
+
+        const done =
+          Math.abs(drx) < 0.02 &&
+          Math.abs(dry) < 0.02 &&
+          Math.abs(dtx) < 0.04 &&
+          Math.abs(dty) < 0.04;
+
+        if (done) {
+          st.rx = st.targetRx;
+          st.ry = st.targetRy;
+          st.tx = st.targetTx;
+          st.ty = st.targetTy;
+        } else {
+          anyMoving = true;
+        }
+
+        if (
+          st.rx === 0 &&
+          st.ry === 0 &&
+          st.tx === 0 &&
+          st.ty === 0 &&
+          st.targetRx === 0 &&
+          st.targetRy === 0
+        ) {
+          card.style.transform = '';
+          tiltStates.delete(card);
+        } else {
+          card.style.transform = `perspective(950px) rotateX(${st.rx.toFixed(
+            2
+          )}deg) rotateY(${st.ry.toFixed(2)}deg) translate3d(${st.tx.toFixed(
+            2
+          )}px, ${st.ty.toFixed(2)}px, 0)`;
+        }
+      });
+
+      if (anyMoving) {
+        rafId = window.requestAnimationFrame(tickTilt);
+      } else {
+        rafId = null;
+      }
+    };
+
+    const scheduleTilt = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(tickTilt);
+      }
+    };
+
     const resetCards = () => {
       const cards = grid.querySelectorAll<HTMLElement>('[data-magic-card="true"]');
       cards.forEach((card) => {
         card.style.setProperty('--glow-intensity', '0');
+        const st = tiltStates.get(card);
+        if (st) {
+          st.targetRx = 0;
+          st.targetRy = 0;
+          st.targetTx = 0;
+          st.targetTy = 0;
+          scheduleTilt();
+        }
       });
       if (spotlightRef.current) {
         spotlightRef.current.style.opacity = '0';
@@ -101,7 +190,7 @@ export const MagicBento: React.FC<MagicBentoProps> = ({
 
       const cards = grid.querySelectorAll<HTMLElement>('[data-magic-card="true"]');
       const proximity = spotlightRadius * 0.5;
-      const fadeDistance = spotlightRadius * 0.85;
+      const fadeDistance = spotlightRadius * 0.9;
 
       cards.forEach((card) => {
         const cRect = card.getBoundingClientRect();
@@ -112,12 +201,42 @@ export const MagicBento: React.FC<MagicBentoProps> = ({
         card.style.setProperty('--glow-y', `${relY.toFixed(2)}%`);
         card.style.setProperty('--glow-radius', `${spotlightRadius}px`);
 
+        // Pointer-driven 3D bend/tilt effect when cursor hovers over this card
+        if (enableTilt) {
+          const inside =
+            pointerX >= cRect.left &&
+            pointerX <= cRect.right &&
+            pointerY >= cRect.top &&
+            pointerY <= cRect.bottom;
+
+          let st = tiltStates.get(card);
+          if (inside) {
+            const nx = Math.max(-1, Math.min(1, (relX - 50) / 50));
+            const ny = Math.max(-1, Math.min(1, (relY - 50) / 50));
+            const maxDeg = Math.min(5.2, Math.max(2.0, 1500 / Math.max(cRect.width, cRect.height)));
+            if (!st) {
+              st = { rx: 0, ry: 0, tx: 0, ty: 0, targetRx: 0, targetRy: 0, targetTx: 0, targetTy: 0 };
+              tiltStates.set(card, st);
+            }
+            st.targetRx = -ny * maxDeg;
+            st.targetRy = nx * maxDeg;
+            st.targetTx = nx * 2.5;
+            st.targetTy = ny * 2.5;
+            scheduleTilt();
+          } else if (st) {
+            st.targetRx = 0;
+            st.targetRy = 0;
+            st.targetTx = 0;
+            st.targetTy = 0;
+            scheduleTilt();
+          }
+        }
+
         if (!enableBorderGlow) {
           card.style.setProperty('--glow-intensity', '0');
           return;
         }
 
-        // Distance from pointer to nearest edge of card (0 when inside)
         const dx = Math.max(cRect.left - pointerX, 0, pointerX - cRect.right);
         const dy = Math.max(cRect.top - pointerY, 0, pointerY - cRect.bottom);
         const distance = Math.hypot(dx, dy);
@@ -172,14 +291,16 @@ export const MagicBento: React.FC<MagicBentoProps> = ({
       grid.removeEventListener('pointermove', handlePointerMove);
       grid.removeEventListener('pointerleave', resetCards);
       grid.removeEventListener('click', handleClick);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
-  }, [enableBorderGlow, enableSpotlight, spotlightRadius, clickEffect, glowColor]);
+  }, [enableBorderGlow, enableSpotlight, enableTilt, spotlightRadius, clickEffect, glowColor]);
 
   return (
     <div
       ref={gridRef}
       data-border-glow={enableBorderGlow ? 'true' : 'false'}
       data-spotlight={enableSpotlight ? 'true' : 'false'}
+      data-tilt={enableTilt ? 'true' : 'false'}
       style={
         {
           '--mb-cols': columns,

@@ -595,12 +595,12 @@ a:hover {{ text-decoration: underline; }}
 .header {{ display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #33195c; padding-bottom: 14px; margin-bottom: 18px; }}
 .title {{ font-size: 17px; font-weight: 800; color: #ffffff; font-family: monospace; }}
 .stats-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }}
-.stat-card {{ background: #09060f; border: 1px solid #33195c; border-radius: 14px; padding: 14px; font-family: monospace; }}
+.stat-card {{ background: #000000; border: 1px solid #2e1654; border-radius: 14px; padding: 14px; font-family: monospace; }}
 .stat-card .label {{ font-size: 10px; color: #e2daf0; text-transform: uppercase; margin-bottom: 4px; }}
 .stat-card .val {{ font-size: 22px; font-weight: bold; color: #ffffff; }}
-table {{ width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 12px; font-family: monospace; font-size: 11px; background: #09060f; border: 1px solid #33195c; border-radius: 14px; overflow: hidden; }}
-th, td {{ padding: 10px 12px; border-bottom: 1px solid #33195c; text-align: left; }}
-th {{ background: #110b1c; color: #ffffff; font-size: 10px; text-transform: uppercase; }}
+table {{ width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 12px; font-family: monospace; font-size: 11px; background: #000000; border: 1px solid #2e1654; border-radius: 14px; overflow: hidden; }}
+th, td {{ padding: 10px 12px; border-bottom: 1px solid #2e1654; text-align: left; }}
+th {{ background: #050308; color: #ffffff; font-size: 10px; text-transform: uppercase; }}
 tr:hover {{ background: #1b102e; }}
 .ok {{ color: #ffffff; font-weight: bold; }}
 .crit {{ color: #d6cde8; font-weight: bold; }}

@@ -312,7 +312,7 @@ export const BorderGlow: React.FC<BorderGlowProps> = ({
   children,
   edgeSensitivity = DEFAULT_BORDER_GLOW_CONFIG.edgeSensitivity,
   glowColor = DEFAULT_BORDER_GLOW_CONFIG.glowColor,
-  backgroundColor = '#09060f',
+  backgroundColor = '#000000',
   borderRadius = 28,
   glowRadius = DEFAULT_BORDER_GLOW_CONFIG.glowRadius,
   glowIntensity = DEFAULT_BORDER_GLOW_CONFIG.glowIntensity,

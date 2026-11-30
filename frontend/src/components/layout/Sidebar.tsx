@@ -169,7 +169,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <BorderGlow
             edgeSensitivity={30}
             glowColor="270 75 40"
-            backgroundColor="#09060f"
+            backgroundColor="#000000"
             borderRadius={20}
             glowRadius={40}
             glowIntensity={1.0}

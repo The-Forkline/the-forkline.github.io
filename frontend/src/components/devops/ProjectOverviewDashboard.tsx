@@ -347,8 +347,9 @@ export const ProjectOverviewDashboard: React.FC<ProjectOverviewDashboardProps> =
         rowHeight={200}
         gap={12}
         radius={20}
-        enableBorderGlow={false}
+        enableBorderGlow={true}
         enableSpotlight={false}
+        enableTilt={true}
         spotlightRadius={300}
         clickEffect={false}
       >

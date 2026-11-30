@@ -117,8 +117,9 @@ export const RepositoriesView: React.FC<RepositoriesViewProps> = ({
             rowHeight={200}
             gap={12}
             radius={20}
-            enableBorderGlow={false}
+            enableBorderGlow={true}
             enableSpotlight={false}
+            enableTilt={true}
             spotlightRadius={300}
             clickEffect={false}
           >

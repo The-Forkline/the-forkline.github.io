@@ -32,29 +32,29 @@
 
   html.dark {
     --bw-bg: #000000;
-    --bw-panel: #09060f;
-    --bw-subtle: #110b1c;
+    --bw-panel: #000000;
+    --bw-subtle: #050308;
     --bw-nav: #000000;
-    --bw-hover: #1b102e;
+    --bw-hover: #140a24;
     --bw-terminal-bg: #000000;
     --bw-terminal-fg: #ffffff;
     --bw-text: #ffffff;
     --bw-text-secondary: #e2daf0;
     --bw-text-muted: #9384b8;
-    --bw-border: #33195c;
+    --bw-border: #2e1654;
     --bw-border-strong: #6d28d9;
     --bw-primary-bg: #4c1d95;
     --bw-primary-fg: #ffffff;
-    --bw-overlay: rgba(0, 0, 0, 0.92);
+    --bw-overlay: rgba(0, 0, 0, 0.94);
     --dash-accent: #4c1d95;
     --dash-accent-hover: #5b21b6;
     --dash-purple: #6d28d9;
     --dash-violet: #7e22ce;
-    --dash-contrast-bg: #120921;
+    --dash-contrast-bg: #000000;
     --dash-contrast-fg: #ffffff;
     --dash-contrast-muted: #d6cde8;
-    --dash-track: #1f1136;
-    --dash-tooltip-bg: #120921;
+    --dash-track: #170d29;
+    --dash-tooltip-bg: #08040f;
     --dash-tooltip-fg: #ffffff;
   }
 
@@ -302,6 +302,8 @@
   border: 1px solid var(--bw-border);
   overflow: hidden;
   padding: 20px;
+  will-change: transform;
+  transform-style: preserve-3d;
   transition: border-color 0.15s ease, background-color 0.15s ease;
   --glow-x: 50%;
   --glow-y: 50%;
@@ -325,15 +327,15 @@
   content: "";
   position: absolute;
   inset: 0;
-  padding: 1.5px;
+  padding: 2px;
   border-radius: inherit;
   pointer-events: none;
   z-index: 25;
   background: radial-gradient(
     var(--glow-radius, 300px) circle at var(--glow-x, 50%) var(--glow-y, 50%),
-    rgba(var(--glow-rgb, 109, 40, 217), calc(var(--glow-intensity, 0) * 0.95)) 0%,
-    rgba(88, 28, 135, calc(var(--glow-intensity, 0) * 0.5)) 36%,
-    transparent 66%
+    rgba(126, 34, 206, calc(var(--glow-intensity, 0) * 1)) 0%,
+    rgba(91, 33, 182, calc(var(--glow-intensity, 0) * 0.65)) 36%,
+    transparent 68%
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;

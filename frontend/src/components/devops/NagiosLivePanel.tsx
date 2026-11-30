@@ -106,8 +106,9 @@ export const NagiosLivePanel: React.FC = () => {
         rowHeight={200}
         gap={12}
         radius={20}
-        enableBorderGlow={false}
+        enableBorderGlow={true}
         enableSpotlight={false}
+        enableTilt={true}
         spotlightRadius={300}
         clickEffect={false}
       >
@@ -255,8 +256,9 @@ export const NagiosLivePanel: React.FC = () => {
                 rowHeight={200}
                 gap={12}
                 radius={20}
-                enableBorderGlow={false}
+                enableBorderGlow={true}
                 enableSpotlight={false}
+                enableTilt={true}
                 spotlightRadius={300}
                 clickEffect={false}
               >
